@@ -6,7 +6,6 @@ export interface Profile {
   handle: string;
   githubUrl: string;
   telegramUrl: string;
-  photo: string;
   photoWebp: string;
 }
 
@@ -67,7 +66,6 @@ export const profile: Profile = {
   handle: "@amir83nasr",
   githubUrl: "https://github.com/amir83nasr",
   telegramUrl: "https://t.me/amir83nasr",
-  photo: "profile.jpg",
   photoWebp: "profile.webp",
 };
 

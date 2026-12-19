@@ -78,18 +78,15 @@ export function IntroPage({ id, order }: IntroPageProps) {
 
         <aside>
           <figure className="surface-lift h-[96mm] overflow-hidden rounded-[4mm] border-[1.8mm] border-ink bg-ink">
-            <picture>
-              <source srcSet={`${base}${profile.photoWebp}`} type="image/webp" />
-              <img
-                src={`${base}${profile.photo}`}
-                alt={profile.nameLines.join(" ")}
-                width={900}
-                height={900}
-                fetchPriority="high"
-                className="pointer-events-none block size-full object-cover select-none [-webkit-user-drag:none]"
-                draggable={false}
-              />
-            </picture>
+            <img
+              src={`${base}${profile.photoWebp}`}
+              alt={profile.nameLines.join(" ")}
+              width={900}
+              height={900}
+              fetchPriority="high"
+              className="pointer-events-none block size-full object-cover select-none [-webkit-user-drag:none]"
+              draggable={false}
+            />
           </figure>
 
           <TabCard id="main-skills" title="Main Skills" className="mt-[6.5mm]">
