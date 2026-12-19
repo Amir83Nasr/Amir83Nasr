@@ -237,8 +237,8 @@
     0 26px 70px rgb(0 0 0 / 0.52),
     0 10px 24px rgb(0 0 0 / 0.34),
     0 0 0 1px rgb(255 255 255 / 0.14);
-  /* No box-shadow transition: it repaints the entire page layer every frame. */
-  transition: transform 0.12s ease-out;
+  /* No transform transition: its inputs include scroll-driven vars, which update every
+     frame and would lag behind the scroll while the pointer rests on a page. */
 }
 
 /* Diagonal glossy sheen sweeping corner-to-corner on a slow loop. */
@@ -281,9 +281,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Compose the hover lift with the scroll-depth transform (vars set in App) so
+     hovering a receding page adds tilt instead of snapping it back to full size. */
   .page-card[data-hover] {
-    transform: perspective(1800px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
-      translateY(-8px) scale(1.006);
+    transform:
+      perspective(2400px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(calc(var(--page-rx, 0deg) + var(--tilt-x, 0deg)))
+      rotateY(calc(var(--page-ry, 0deg) + var(--tilt-y, 0deg)))
+      scale(calc(var(--page-scale, 1) * 1.006)) translateY(-6px);
   }
 }
 

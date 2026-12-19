@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   certifications,
   experiences,
@@ -112,6 +112,25 @@ export default function App() {
   const [pageScale, setPageScale] = useState(getInitialPageScale);
   const horizontal = viewMode === "horizontal";
   const mainRef = useFitToViewport(horizontal, pageScale);
+  // Static page tree: keeping element identity stable lets React bail out of
+  // re-rendering every A4 page each time the active page switches mid-scroll.
+  const pageElements = useMemo(
+    () => (
+      <>
+        <IntroPage id="intro" order={0} />
+        <ExperiencePage id="experience" order={1} />
+        {projectPages.map((page, index) => (
+          <ProjectsPage
+            key={`${page.header}-${page.projects[0].name}`}
+            page={page}
+            id={`projects-${index + 1}`}
+            order={index + 2}
+          />
+        ))}
+      </>
+    ),
+    [],
+  );
   const activePageRef = useRef(activePage);
   const centerOnSwitchRef = useRef(false);
   const hasScrolledRef = useRef(false);
@@ -243,39 +262,56 @@ export default function App() {
       const centerX = window.innerWidth / 2;
       const centerY = window.innerHeight / 2;
       const viewCenter = horizontal ? centerX : centerY;
-      const halfSpan = (horizontal ? window.innerWidth : window.innerHeight) * 0.9;
-      let bestId = PAGE_ENTRIES[0].id;
-      let bestDistance = Number.POSITIVE_INFINITY;
 
+      const pages: { id: string; el: HTMLElement; center: number }[] = [];
       for (const entry of PAGE_ENTRIES) {
         const el = document.getElementById(entry.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        const pageCenter = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
-        const distance = Math.abs(pageCenter - viewCenter);
+        const center = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+        pages.push({ id: entry.id, el, center });
+      }
+
+      // Size the falloff from the real page pitch so a neighboring sheet starts
+      // growing as soon as it is one page away, regardless of zoom or viewport size.
+      const pitch = pages.length > 1 ? Math.abs(pages[1].center - pages[0].center) : 0;
+      const halfSpan = Math.max(pitch * 1.2, (horizontal ? window.innerWidth : window.innerHeight) * 0.6, 1);
+
+      let bestId = pages[0]?.id ?? PAGE_ENTRIES[0].id;
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      for (const { id, el, center } of pages) {
+        const distance = Math.abs(center - viewCenter);
         if (distance < bestDistance) {
           bestDistance = distance;
-          bestId = entry.id;
+          bestId = id;
         }
 
         // Pages away from the viewport center recede like sheets in a stack / coverflow.
         if (!reduceMotion) {
-          const t = Math.max(-1, Math.min(1, (pageCenter - viewCenter) / halfSpan));
+          const t = Math.max(-1, Math.min(1, (center - viewCenter) / halfSpan));
+          // Smoothstep: zero slope at center and at the far edge, so sheets ease
+          // in and out of focus instead of snapping or kinking as they scroll by.
           const abs = Math.abs(t);
+          const smooth = abs * abs * (3 - 2 * abs);
+          const signed = Math.sign(t) * smooth;
+          // No translate here on purpose: getBoundingClientRect reads the transformed
+          // box, so a scroll-driven translate would feed back into `center` and make
+          // the scale falloff jitter. Scale and rotation about the center keep it fixed.
           if (horizontal) {
-            el.style.setProperty("--page-tx", `${(-t * 12).toFixed(2)}px`);
-            el.style.setProperty("--page-ty", "0px");
-            el.style.setProperty("--page-ry", `${(t * 8).toFixed(2)}deg`);
-            el.style.setProperty("--page-rx", "0deg");
-            el.style.setProperty("--page-scale", (1 - abs * 0.06).toFixed(3));
-            el.style.setProperty("--page-opacity", (1 - abs * 0.3).toFixed(3));
-          } else {
-            el.style.setProperty("--page-ty", `${(t * -16).toFixed(2)}px`);
             el.style.setProperty("--page-tx", "0px");
-            el.style.setProperty("--page-rx", `${(-t * 4.5).toFixed(2)}deg`);
+            el.style.setProperty("--page-ty", "0px");
+            el.style.setProperty("--page-ry", `${(signed * 11).toFixed(2)}deg`);
+            el.style.setProperty("--page-rx", "0deg");
+            el.style.setProperty("--page-scale", (1 - smooth * 0.16).toFixed(3));
+            el.style.setProperty("--page-opacity", (1 - smooth * 0.58).toFixed(3));
+          } else {
+            el.style.setProperty("--page-tx", "0px");
+            el.style.setProperty("--page-ty", "0px");
+            el.style.setProperty("--page-rx", `${(-signed * 7).toFixed(2)}deg`);
             el.style.setProperty("--page-ry", "0deg");
-            el.style.setProperty("--page-scale", (1 - abs * 0.05).toFixed(3));
-            el.style.setProperty("--page-opacity", (1 - abs * 0.32).toFixed(3));
+            el.style.setProperty("--page-scale", (1 - smooth * 0.16).toFixed(3));
+            el.style.setProperty("--page-opacity", (1 - smooth * 0.58).toFixed(3));
           }
         }
       }
@@ -543,20 +579,11 @@ export default function App() {
         }`}
       >
         <div
-          className={`flex shrink-0 gap-[10mm] [zoom:var(--fit-zoom,1)] print:block print:[zoom:1] ${
+          className={`flex shrink-0 gap-[4mm] [zoom:var(--fit-zoom,1)] print:block print:[zoom:1] ${
             horizontal ? "" : "flex-col"
           }`}
         >
-          <IntroPage id="intro" order={0} />
-          <ExperiencePage id="experience" order={1} />
-          {projectPages.map((page, index) => (
-            <ProjectsPage
-              key={`${page.header}-${page.projects[0].name}`}
-              page={page}
-              id={`projects-${index + 1}`}
-              order={index + 2}
-            />
-          ))}
+          {pageElements}
         </div>
       </main>
       <CustomCursor />
