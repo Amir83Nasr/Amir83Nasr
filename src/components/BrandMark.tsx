@@ -66,10 +66,7 @@ export function BrandMark() {
   };
 
   return (
-    <div
-      ref={rootRef}
-      className="fixed top-4 left-4 z-20 hidden print:hidden min-[920px]:block"
-    >
+    <div ref={rootRef} className="fixed top-4 left-4 z-20 hidden min-[920px]:block print:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -92,7 +89,7 @@ export function BrandMark() {
               alt=""
               width={512}
               height={512}
-              className="size-10 pointer-events-none select-none [-webkit-user-drag:none]"
+              className="pointer-events-none size-10 select-none [-webkit-user-drag:none]"
               draggable={false}
             />
           </span>
@@ -103,10 +100,10 @@ export function BrandMark() {
         id="brand-card"
         role="dialog"
         aria-label="Contact details"
-        className={`absolute top-full left-0 mt-3 w-80 origin-top-left rounded-2xl bg-ink p-3 font-ui text-on-ink shadow-[0_18px_50px_rgb(0_0_0/0.5)] ring-1 ring-white/10 sel-ink transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+        className={`sel-ink absolute top-full left-0 mt-3 w-80 origin-top-left rounded-2xl bg-ink p-3 font-ui text-on-ink shadow-[0_18px_50px_rgb(0_0_0/0.5)] ring-1 ring-white/10 transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
           open
-            ? "pointer-events-auto scale-100 translate-y-0 opacity-100"
-            : "pointer-events-none scale-95 -translate-y-1 opacity-0"
+            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none -translate-y-1 scale-95 opacity-0"
         }`}
       >
         <div className="px-2.5 pb-2.5">
@@ -123,7 +120,9 @@ export function BrandMark() {
             className={ROW}
             onClick={() => void handleCopy(profile.email, "Email")}
           >
-            <span className={ROW_ICON}><MailIcon /></span>
+            <span className={ROW_ICON}>
+              <MailIcon />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] leading-none text-on-ink/55">Email</span>
               <span className="mt-1 block truncate text-sm leading-none font-semibold">
@@ -138,7 +137,9 @@ export function BrandMark() {
             className={ROW}
             onClick={() => void handleCopy(profile.phone, "Phone number")}
           >
-            <span className={ROW_ICON}><PhoneIcon /></span>
+            <span className={ROW_ICON}>
+              <PhoneIcon />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] leading-none text-on-ink/55">Phone</span>
               <span className="mt-1 block text-sm leading-none font-semibold">{profile.phone}</span>
@@ -151,16 +152,24 @@ export function BrandMark() {
             className={ROW}
             onClick={() => void handleCopy(profile.handle, "Handle")}
           >
-            <span className={ROW_ICON}><AtIcon /></span>
+            <span className={ROW_ICON}>
+              <AtIcon />
+            </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] leading-none text-on-ink/55">GitHub & Telegram</span>
-              <span className="mt-1 block text-sm leading-none font-semibold">{profile.handle}</span>
+              <span className="block text-[11px] leading-none text-on-ink/55">
+                GitHub & Telegram
+              </span>
+              <span className="mt-1 block text-sm leading-none font-semibold">
+                {profile.handle}
+              </span>
             </span>
             <CopyIcon />
           </button>
 
           <a className={ROW} href={profile.githubUrl} target="_blank" rel="noreferrer">
-            <span className={ROW_ICON}><GitHubIcon /></span>
+            <span className={ROW_ICON}>
+              <GitHubIcon />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] leading-none text-on-ink/55">GitHub</span>
               <span className="mt-1 block text-sm leading-none font-semibold">

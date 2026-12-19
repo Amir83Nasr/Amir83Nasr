@@ -94,12 +94,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
       </Tooltip>
 
       <Tooltip label="Share this resume" side={tooltipSide}>
-        <button
-          type="button"
-          aria-label="Share this resume"
-          className={BUTTON}
-          onClick={onShare}
-        >
+        <button type="button" aria-label="Share this resume" className={BUTTON} onClick={onShare}>
           <ShareIcon className={ICON} />
           <span className={LABEL}>Share</span>
         </button>

@@ -158,7 +158,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
             setHoveredIndex(null);
           }
         }}
-        className="sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 print:hidden min-[1160px]:flex"
+        className="sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 min-[1160px]:flex print:hidden"
       >
         <div className="flex items-center justify-between gap-2 px-1.5 pt-1 pb-1.5 font-ui text-[10px] font-semibold tracking-[0.14em] text-on-ink/50 tabular-nums">
           <span className="text-on-ink">{pad(activeIndex + 1)}</span>
@@ -295,26 +295,26 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
             }`}
           >
             <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-semibold">{previewPage.label}</span>
-                  <kbd className="grid size-5 shrink-0 place-items-center rounded-md border border-ink/20 bg-ink/5 text-[10px] font-semibold text-ink/70">
-                    {previewIndex + 1}
-                  </kbd>
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-sm font-semibold">{previewPage.label}</span>
+                <kbd className="grid size-5 shrink-0 place-items-center rounded-md border border-ink/20 bg-ink/5 text-[10px] font-semibold text-ink/70">
+                  {previewIndex + 1}
+                </kbd>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-ink/65">{previewPage.summary}</p>
+              {previewPage.sections?.length ? (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {previewPage.sections.map((section) => (
+                    <span
+                      key={section.id}
+                      className="max-w-full truncate rounded-full bg-ink/10 px-1.5 py-0.5 text-[10px] font-medium text-ink/60"
+                    >
+                      {section.label}
+                    </span>
+                  ))}
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-ink/65">{previewPage.summary}</p>
-                {previewPage.sections?.length ? (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {previewPage.sections.map((section) => (
-                      <span
-                        key={section.id}
-                        className="max-w-full truncate rounded-full bg-ink/10 px-1.5 py-0.5 text-[10px] font-medium text-ink/60"
-                      >
-                        {section.label}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <p className="mt-2 text-[10px] text-ink/45">Press {previewIndex + 1} to jump</p>
+              ) : null}
+              <p className="mt-2 text-[10px] text-ink/45">Press {previewIndex + 1} to jump</p>
             </div>
           </div>
         </div>
@@ -323,7 +323,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       {/* Compact rail for narrow screens */}
       <div
         ref={compactRef}
-        className="fixed top-1/2 left-0.5 z-20 -translate-y-1/2 print:hidden max-[919px]:hidden min-[1160px]:hidden"
+        className="fixed top-1/2 left-0.5 z-20 -translate-y-1/2 max-[919px]:hidden min-[1160px]:hidden print:hidden"
       >
         <div className="relative">
           <button

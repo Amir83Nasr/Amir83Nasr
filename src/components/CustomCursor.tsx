@@ -173,12 +173,7 @@ export function CustomCursor() {
         style={{ "--trail-index": 0 } as CSSProperties}
       >
         <span ref={gearRef} className="custom-cursor__gear">
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-            focusable="false"
-          >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="6.35" fill="none" stroke="currentColor" strokeWidth="4.1" />
             <rect x="10.1" y="1.2" width="3.8" height="6.5" rx="1" />
             <rect x="10.1" y="1.2" width="3.8" height="6.5" rx="1" transform="rotate(45 12 12)" />

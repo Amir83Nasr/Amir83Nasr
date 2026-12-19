@@ -30,10 +30,7 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
   };
 
   return (
-    <div
-      data-surface="dark"
-      className="group/banner relative h-full text-ink"
-    >
+    <div data-surface="dark" className="group/banner relative h-full text-ink">
       <svg
         className={`absolute -top-[2px] left-1/2 block h-[calc(100%+4px)] w-[calc(100%-50mm)] -translate-x-1/2 ${flipped ? "-scale-y-100" : ""}`}
         viewBox="0 0 1000 100"
@@ -76,7 +73,9 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
           </a>
         )}
         {!action && (
-          <span className={`${TEXT_CLASS} text-lift text-lift-banner pointer-events-none`}>{text}</span>
+          <span className={`${TEXT_CLASS} text-lift text-lift-banner pointer-events-none`}>
+            {text}
+          </span>
         )}
       </div>
       <Gear className={`${GEAR_CLASS} gear-spin gear-spin-reverse right-[5.5mm] ${vertical}`} />

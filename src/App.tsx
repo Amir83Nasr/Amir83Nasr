@@ -8,11 +8,7 @@ import {
 } from "./data/resume";
 import { copyText } from "./lib/clipboard";
 import { CardScaleSlider } from "./components/CardScaleSlider";
-import {
-  PAGE_SCALE_STORAGE_KEY,
-  clampPageScale,
-  getInitialPageScale,
-} from "./lib/pageScale";
+import { PAGE_SCALE_STORAGE_KEY, clampPageScale, getInitialPageScale } from "./lib/pageScale";
 import { CustomCursor } from "./components/CustomCursor";
 import { BrandMark } from "./components/BrandMark";
 import { PageRail, type RailPage } from "./components/PageRail";
@@ -68,9 +64,7 @@ const MOBILE_QUERY = "(max-width: 919px)";
 function getInitialViewMode(): ViewMode {
   if (window.matchMedia(MOBILE_QUERY).matches) return "vertical";
   try {
-    return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === "horizontal"
-      ? "horizontal"
-      : "vertical";
+    return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === "horizontal" ? "horizontal" : "vertical";
   } catch {
     return "vertical";
   }
@@ -90,7 +84,9 @@ function useFitToViewport(horizontal: boolean, pageScale: number) {
       const availableHeight =
         main.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
       const widthFit = availableWidth / PAGE_WIDTH_PX;
-      const fitZoom = horizontal ? Math.min(1, availableHeight / PAGE_HEIGHT_PX) : Math.min(1, widthFit);
+      const fitZoom = horizontal
+        ? Math.min(1, availableHeight / PAGE_HEIGHT_PX)
+        : Math.min(1, widthFit);
       // Vertical view keeps pages centered in the viewport, so don't zoom past the available width.
       const zoom = horizontal ? fitZoom * pageScale : Math.min(fitZoom * pageScale, widthFit);
       document.documentElement.style.setProperty("--fit-zoom", String(zoom));
@@ -275,7 +271,11 @@ export default function App() {
       // Size the falloff from the real page pitch so a neighboring sheet starts
       // growing as soon as it is one page away, regardless of zoom or viewport size.
       const pitch = pages.length > 1 ? Math.abs(pages[1].center - pages[0].center) : 0;
-      const halfSpan = Math.max(pitch * 1.2, (horizontal ? window.innerWidth : window.innerHeight) * 0.6, 1);
+      const halfSpan = Math.max(
+        pitch * 1.2,
+        (horizontal ? window.innerWidth : window.innerHeight) * 0.6,
+        1,
+      );
 
       let bestId = pages[0]?.id ?? PAGE_ENTRIES[0].id;
       let bestDistance = Number.POSITIVE_INFINITY;
@@ -317,9 +317,7 @@ export default function App() {
       }
       setActivePage((current) => (current === bestId ? current : bestId));
 
-      const traveled = horizontal
-        ? Math.abs(main.scrollLeft)
-        : Math.max(0, window.scrollY);
+      const traveled = horizontal ? Math.abs(main.scrollLeft) : Math.max(0, window.scrollY);
 
       // Banner gears turn with the scroll distance (right gear counter-rotates in CSS).
       const rot = `${(traveled * 0.22).toFixed(1)}deg`;
@@ -354,7 +352,8 @@ export default function App() {
     let wheelLocked = false;
     let lockTimer = 0;
     let settleTimer = 0;
-    let drag: { pointerId: number; startX: number; startLeft: number; moved: boolean } | null = null;
+    let drag: { pointerId: number; startX: number; startLeft: number; moved: boolean } | null =
+      null;
     let suppressClick = false;
 
     // The page whose (untransformed) layout box sits closest to the viewport center.
@@ -557,7 +556,7 @@ export default function App() {
         data-hidden={!hintVisible || undefined}
         aria-hidden={!hintVisible || undefined}
         tabIndex={hintVisible ? undefined : -1}
-        className="sel-ink fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-ink px-3.5 py-2 font-ui text-xs font-semibold whitespace-nowrap text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+2rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none print:hidden min-[920px]:flex"
+        className="sel-ink fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-ink px-3.5 py-2 font-ui text-xs font-semibold whitespace-nowrap text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+2rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none min-[920px]:flex print:hidden"
       >
         {horizontal ? <SwipeIcon /> : <ScrollIcon />}
         <span>{horizontal ? "Drag, swipe or scroll" : "Scroll to explore"}</span>
@@ -574,12 +573,12 @@ export default function App() {
         data-scroll-axis={horizontal ? "horizontal" : "vertical"}
         className={`relative z-1 print:block print:h-auto print:overflow-visible print:p-0 ${
           horizontal
-            ? "flex h-dvh items-center overflow-x-auto overflow-y-hidden py-4 px-[max(0px,calc((100vw-210mm*var(--fit-zoom,1))/2))]"
+            ? "flex h-dvh items-center overflow-x-auto overflow-y-hidden px-[max(0px,calc((100vw-210mm*var(--fit-zoom,1))/2))] py-4"
             : "flex justify-center px-4 pt-6 pb-12"
         }`}
       >
         <div
-          className={`flex shrink-0 gap-[4mm] [zoom:var(--fit-zoom,1)] print:block print:[zoom:1] ${
+          className={`flex shrink-0 [zoom:var(--fit-zoom,1)] gap-[4mm] print:block print:[zoom:1] ${
             horizontal ? "" : "flex-col"
           }`}
         >
