@@ -1,0 +1,677 @@
+@import "tailwindcss";
+
+/* ─── DESIGN TOKENS ─────────────────────────────────────────────── */
+
+@theme {
+  --font-display: "Jaro", sans-serif;
+  --font-body: "Jaro", sans-serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #f2efea;
+  --color-ink: #222222;
+  --color-on-ink: #f2efea;
+  --color-accent: #194b85;
+
+  --color-background: oklch(1 0 0);
+  --color-grid-line: rgb(0 0 0 / 0.04);
+  --background-image-grid:
+    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+
+  --spacing-page-w: 210mm;
+  --spacing-page-h: 297mm;
+  --spacing-banner: 17.9mm;
+  --spacing-tab: 10.5mm;
+
+  /* Typography scale (mm-based for the fixed A4 layout) */
+  --text-banner: 6.4mm;
+  --text-section-title: 10mm;
+  --text-tab-title: 6.1mm;
+  --text-card-title: 5.9mm;
+  --text-project-title: 8mm;
+  --text-card-lead: 5.2mm;
+  --text-card-subtitle: 4.6mm;
+  --text-body: 4.9mm;
+  --text-card-text: 4.5mm;
+  --text-card-meta: 4.1mm;
+}
+
+:root {
+  color-scheme: dark;
+  --color-background: oklch(0.225 0.012 285);
+  --color-grid-line: rgb(255 255 255 / 0.06);
+}
+
+/* ─── TEXT SELECTION ────────────────────────────────────────────── */
+
+/*
+ * Each surface declares its own selection pairing. Inner surfaces are listed
+ * with higher specificity so nesting always wins, regardless of rule order.
+ *   paper  (#f2efea bg, ink text)   -> ink bg, paper text
+ *   ink    (#222 bg, paper text)    -> paper bg, ink text
+ *   accent (#194b85 bg, paper text) -> paper bg, accent text
+ */
+
+.sel-paper::selection,
+.sel-paper *::selection {
+  background-color: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+.sel-ink::selection,
+.sel-ink *::selection,
+.sel-paper .sel-ink::selection,
+.sel-paper .sel-ink *::selection {
+  background-color: var(--color-on-ink);
+  color: var(--color-ink);
+}
+
+.sel-accent::selection,
+.sel-accent *::selection,
+.sel-paper .sel-accent::selection,
+.sel-ink .sel-accent::selection,
+.sel-paper .sel-ink .sel-accent::selection {
+  background-color: var(--color-paper);
+  color: var(--color-accent);
+}
+
+/* ─── MOTION ────────────────────────────────────────────────────── */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 8mm;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+@keyframes gear-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  55% {
+    transform: rotate(220deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* ─── BRAND MARK ────────────────────────────────────────────────── */
+
+.brand-mark {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate(var(--mark-x, 0px), var(--mark-y, 0px)) rotate(var(--mark-r, 0deg));
+}
+
+.brand-mark-spin {
+  animation: brand-spin 0.9s cubic-bezier(0.34, 1.25, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark {
+    transition: none;
+    transform: none;
+  }
+
+  .brand-mark-spin {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 90ms + 50ms);
+  }
+
+  .gear-spin {
+    animation: gear-spin 12s linear infinite;
+  }
+
+  .toast-enter {
+    animation: toast-in 0.22s ease-out both;
+  }
+}
+
+@media print {
+  .page-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+  }
+
+  .gear-spin,
+  .toast-enter {
+    animation: none !important;
+  }
+
+  .banner-icon {
+    display: none !important;
+  }
+}
+
+/* ─── PAGE HOVER LIFT ───────────────────────────────────────────── */
+
+.page-card {
+  transition:
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.page-card[data-hover] {
+  box-shadow:
+    0 26px 70px rgb(0 0 0 / 0.52),
+    0 10px 24px rgb(0 0 0 / 0.34),
+    0 0 0 1px rgb(255 255 255 / 0.14);
+  transition:
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.12s ease-out;
+}
+
+/* Diagonal glossy sheen sweeping corner-to-corner on a slow loop. */
+.page-card::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.10) 44%,
+    rgb(255 255 255 / 0.34) 48%,
+    rgb(255 255 255 / 0.62) 50%,
+    rgb(255 255 255 / 0.34) 52%,
+    rgb(255 255 255 / 0.10) 56%,
+    transparent 62%
+  );
+  transform: translate3d(-100%, -100%, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-card::before {
+    animation: page-sheen 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation-delay: calc(var(--page-order, 0) * -1.7s);
+  }
+}
+
+@keyframes page-sheen {
+  0%,
+  16% {
+    transform: translate3d(-100%, -100%, 0);
+  }
+  64%,
+  100% {
+    transform: translate3d(100%, 100%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-card[data-hover] {
+    transform: perspective(1800px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      translateY(-8px) scale(1.006);
+  }
+}
+
+@media print {
+  .page-card {
+    transition: none !important;
+  }
+
+  .page-card::before {
+    display: none !important;
+  }
+
+  .page-card[data-hover] {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ─── PAGE ZOOM SLIDER ──────────────────────────────────────────── */
+
+.page-zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.page-zoom-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-on-ink) var(--fill, 50%),
+    rgb(255 255 255 / 0.18) var(--fill, 50%)
+  );
+}
+
+.page-zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 9999px;
+  background: var(--color-on-ink);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 85%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.page-zoom-slider:hover::-webkit-slider-thumb,
+.page-zoom-slider:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.page-zoom-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.page-zoom-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-on-ink);
+}
+
+.page-zoom-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-on-ink);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 85%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.page-zoom-slider:hover::-moz-range-thumb,
+.page-zoom-slider:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+.page-zoom-slider:focus-visible {
+  outline: 2px solid var(--color-on-ink);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.page-zoom-group[data-snapped] .page-zoom-slider::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-on-ink),
+    0 0 0 5px color-mix(in oklab, var(--color-accent) 90%, transparent);
+}
+
+.page-zoom-group[data-snapped] .page-zoom-slider::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-on-ink),
+    0 0 0 5px color-mix(in oklab, var(--color-accent) 90%, transparent);
+}
+
+.page-zoom-tick {
+  transition:
+    background-color 0.2s ease,
+    scale 0.2s ease;
+}
+
+.page-zoom-tick[data-active] {
+  background: var(--color-on-ink);
+  scale: 1.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-zoom-tick[data-active] {
+    animation: zoom-tick-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes zoom-tick-pop {
+  0% {
+    scale: 1;
+  }
+  55% {
+    scale: 1.9;
+  }
+  100% {
+    scale: 1.4;
+  }
+}
+
+/* ─── TOOLTIP ───────────────────────────────────────────────────── */
+
+.tooltip-bubble {
+  position: absolute;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.6rem;
+  background: var(--color-on-ink);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  scale: 0.9;
+  translate: calc(var(--tt-x, 0%) + var(--tt-off-x, 0px))
+    calc(var(--tt-y, 0%) + var(--tt-off-y, 4px));
+  transition:
+    opacity 0.16s ease,
+    scale 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tooltip-bubble::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+}
+
+.tooltip-bubble::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--color-on-ink);
+  rotate: 45deg;
+}
+
+.tooltip[data-side="top"] .tooltip-bubble {
+  left: 50%;
+  bottom: calc(100% + 9px);
+  --tt-x: -50%;
+  --tt-y: 0%;
+  --tt-off-x: 0px;
+  --tt-off-y: 4px;
+  transform-origin: center bottom;
+}
+
+.tooltip[data-side="top"] .tooltip-bubble::after {
+  bottom: -3px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.tooltip[data-side="bottom"] .tooltip-bubble {
+  left: 50%;
+  top: calc(100% + 9px);
+  --tt-x: -50%;
+  --tt-y: 0%;
+  --tt-off-x: 0px;
+  --tt-off-y: -4px;
+  transform-origin: center top;
+}
+
+.tooltip[data-side="bottom"] .tooltip-bubble::after {
+  top: -3px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.tooltip[data-side="left"] .tooltip-bubble {
+  top: 50%;
+  right: calc(100% + 9px);
+  --tt-x: 0%;
+  --tt-y: -50%;
+  --tt-off-x: 4px;
+  --tt-off-y: 0px;
+  transform-origin: right center;
+}
+
+.tooltip[data-side="left"] .tooltip-bubble::after {
+  top: 50%;
+  right: -3px;
+  translate: 0 -50%;
+}
+
+.tooltip[data-side="right"] .tooltip-bubble {
+  top: 50%;
+  left: calc(100% + 9px);
+  --tt-x: 0%;
+  --tt-y: -50%;
+  --tt-off-x: -4px;
+  --tt-off-y: 0px;
+  transform-origin: left center;
+}
+
+.tooltip[data-side="right"] .tooltip-bubble::after {
+  top: 50%;
+  left: -3px;
+  translate: 0 -50%;
+}
+
+.tooltip:has(:focus-visible) .tooltip-bubble {
+  opacity: 1;
+  scale: 1;
+  translate: var(--tt-x, 0%) var(--tt-y, 0%);
+}
+
+@media (hover: hover) {
+  .tooltip:hover .tooltip-bubble {
+    opacity: 1;
+    scale: 1;
+    translate: var(--tt-x, 0%) var(--tt-y, 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip-bubble {
+    transition: none;
+  }
+}
+
+@media print {
+  .tooltip-bubble {
+    display: none !important;
+  }
+}
+
+/* ─── CUSTOM CURSOR ─────────────────────────────────────────────── */
+
+.custom-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+/* Soft rounded ribbon of dots that chases the pointer and fades out behind it. */
+.custom-cursor__dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: calc(18px - var(--trail-index) * 2.2px);
+  height: calc(18px - var(--trail-index) * 2.2px);
+  pointer-events: none;
+  opacity: calc(0.42 - var(--trail-index) * 0.062);
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+
+.custom-cursor__dot::after,
+.custom-cursor__dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+/* Every cursor dot is a gear that rolls with its own movement. */
+.custom-cursor__dot::after {
+  border-radius: 0;
+  rotate: var(--gear-rotation, 0deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='black'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='black'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(45 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(90 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(135 12 12)'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='black'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='black'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(45 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(90 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(135 12 12)'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    inset 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.24s ease,
+    background 0.24s ease,
+    opacity 0.18s ease;
+}
+
+.custom-cursor__dot::before {
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.custom-cursor__dot:first-of-type {
+  opacity: 1;
+}
+
+/* Over the light resume pages: switch to solid ink so the cursor stays readable. */
+.custom-cursor[data-on-page="true"] .custom-cursor__dot::after {
+  background: #111111;
+  mix-blend-mode: normal;
+}
+
+/* Resting on a resume page: a larger, softer disc. */
+.custom-cursor[data-mode="page"] .custom-cursor__dot:first-of-type::after {
+  transform: scale(1.55);
+}
+
+/* Hovering a link or button inside the content: a compact dot. */
+.custom-cursor[data-mode="interactive"] .custom-cursor__dot:first-of-type::after {
+  transform: scale(0.72);
+}
+
+.custom-cursor[data-pressed="true"] .custom-cursor__dot:first-of-type::after {
+  transform: scale(0.5);
+}
+
+/* Slider: a hollow capsule with a center knob, like the range handle. */
+.custom-cursor[data-mode="slider"] .custom-cursor__dot:first-of-type::after {
+  inset: -3px -8px;
+  transform: none;
+  rotate: 0deg;
+  border-radius: 9999px;
+  -webkit-mask: none;
+  mask: none;
+  background: radial-gradient(circle, #ffffff 0 2.5px, transparent 3px);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+/* Dragging the slider: the capsule stretches, grip dots appear, the trail collapses. */
+.custom-cursor[data-dragging="true"] .custom-cursor__dot:first-of-type::after {
+  inset: -4px -15px;
+  transform: none;
+  rotate: 0deg;
+  border-radius: 9999px;
+  -webkit-mask: none;
+  mask: none;
+  background: radial-gradient(circle, #ffffff 0 4px, transparent 4.6px);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.custom-cursor[data-dragging="true"] .custom-cursor__dot:first-of-type::before {
+  inset: 50% auto auto 50%;
+  width: 30px;
+  height: 4px;
+  margin: -2px 0 0 -15px;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 2px 50%, #ffffff 0 1.6px, transparent 2px),
+    radial-gradient(circle at calc(100% - 2px) 50%, #ffffff 0 1.6px, transparent 2px);
+  opacity: 1;
+}
+
+.custom-cursor[data-dragging="true"] .custom-cursor__dot:not(:first-of-type) {
+  opacity: 0.08;
+}
+
+.click-spark {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media print {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* ─── BASE ──────────────────────────────────────────────────────── */
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    background-color: var(--color-background);
+    font-family: var(--font-ui);
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    html,
+    body {
+      background: #fff;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+}
