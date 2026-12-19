@@ -1,11 +1,11 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
-const OUTPUT = join(ROOT, "public", "resume.pdf");
+const OUTPUT = join(ROOT, "public", "Amir Hossein Nasrollahi Resume.pdf");
 
 const MIME = {
   ".css": "text/css",
@@ -58,6 +58,16 @@ try {
     printBackground: true,
     preferCSSPageSize: true,
   });
+
+  // Chromium stamps the current time into the PDF metadata. Pin it to a fixed
+  // same-length value so unchanged resumes produce byte-identical files (and CI
+  // only commits the PDF when the rendered content actually changed).
+  const pdf = await readFile(OUTPUT, "latin1");
+  const normalized = pdf
+    .replace(/\/CreationDate \(D:[^)]*\)/g, "/CreationDate (D:20000101000000+00'00')")
+    .replace(/\/ModDate \(D:[^)]*\)/g, "/ModDate (D:20000101000000+00'00')");
+  await writeFile(OUTPUT, Buffer.from(normalized, "latin1"));
+
   console.log(`PDF written to ${OUTPUT}`);
 } finally {
   await browser.close();

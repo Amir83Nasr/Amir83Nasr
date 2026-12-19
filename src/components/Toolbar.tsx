@@ -102,7 +102,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
 
       <Tooltip label="Download PDF" side={tooltipSide}>
         <a
-          href={`${import.meta.env.BASE_URL}resume.pdf`}
+          href={`${import.meta.env.BASE_URL}${encodeURIComponent("Amir Hossein Nasrollahi Resume.pdf")}`}
           download="Amir Hossein Nasrollahi Resume.pdf"
           aria-label="Download PDF"
           className={`${BUTTON} sel-accent bg-accent hover:bg-accent hover:brightness-[1.12]`}
