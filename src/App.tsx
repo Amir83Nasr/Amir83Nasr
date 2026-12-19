@@ -343,91 +343,27 @@ export default function App() {
     };
   }, [horizontal, mainRef, pageScale]);
 
-  // Horizontal view: the wheel steps page by page, and the canvas can be dragged like a deck.
+  // Horizontal view: free-scrolls like the vertical stack (no page snapping), and
+  // the canvas can be dragged like a deck.
   useEffect(() => {
     if (!horizontal) return;
     const main = mainRef.current;
     if (!main) return;
 
-    let wheelLocked = false;
-    let lockTimer = 0;
-    let settleTimer = 0;
     let drag: { pointerId: number; startX: number; startLeft: number; moved: boolean } | null =
       null;
     let suppressClick = false;
 
-    // The page whose (untransformed) layout box sits closest to the viewport center.
-    const nearestPageIndex = () => {
-      const mainRect = main.getBoundingClientRect();
-      const center = mainRect.left + mainRect.width / 2;
-      let best = 0;
-      let bestDistance = Number.POSITIVE_INFINITY;
-      PAGE_ENTRIES.forEach((entry, index) => {
-        const el = document.getElementById(entry.id);
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const tx = Number.parseFloat(el.style.getPropertyValue("--page-tx")) || 0;
-        const distance = Math.abs(rect.left + rect.width / 2 - tx - center);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          best = index;
-        }
-      });
-      return best;
-    };
-
-    const goToPage = (index: number) => {
-      const entry = PAGE_ENTRIES[index];
-      const el = entry ? document.getElementById(entry.id) : null;
-      if (!entry || !el) return;
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // Center on the page's layout box: scrollIntoView would use its transformed
-      // (tilted/translated) box, leaving the settled page a few pixels off-center.
-      const mainRect = main.getBoundingClientRect();
-      const rect = el.getBoundingClientRect();
-      const tx = Number.parseFloat(el.style.getPropertyValue("--page-tx")) || 0;
-      const layoutCenter = rect.left + rect.width / 2 - tx;
-      const delta = layoutCenter - (mainRect.left + mainRect.width / 2);
-      main.scrollBy({ left: delta, behavior: reduceMotion ? "auto" : "smooth" });
-      setActivePage(entry.id);
-
-      // Perspective shifts the projected box a little; nudge once the page is flat.
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(
-        () => {
-          if (reduceMotion || drag) return;
-          const page = document.getElementById(entry.id);
-          if (!page || nearestPageIndex() !== index) return;
-          const mainRect2 = main.getBoundingClientRect();
-          const rect2 = page.getBoundingClientRect();
-          const tx2 = Number.parseFloat(page.style.getPropertyValue("--page-tx")) || 0;
-          const residual =
-            rect2.left + rect2.width / 2 - tx2 - (mainRect2.left + mainRect2.width / 2);
-          if (Math.abs(residual) > 1.5) {
-            main.scrollBy({ left: residual, behavior: "smooth" });
-          }
-        },
-        reduceMotion ? 0 : 480,
-      );
-    };
-
+    // Pages flow right-to-left (page-reverse), so a vertical wheel scrolls the
+    // same continuous distance as the vertical view; horizontal trackpad/wheel
+    // gestures keep native behavior.
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) return;
-      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      if (Math.abs(delta) < 2) return;
+      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      if (Math.abs(event.deltaY) < 0.5) return;
       event.preventDefault();
-      if (wheelLocked) return;
-      wheelLocked = true;
-      window.clearTimeout(lockTimer);
-      lockTimer = window.setTimeout(() => {
-        wheelLocked = false;
-      }, 420);
-      const currentIndex = nearestPageIndex();
-      const nextIndex = Math.max(
-        0,
-        Math.min(PAGE_ENTRIES.length - 1, currentIndex + (delta > 0 ? 1 : -1)),
-      );
-      if (nextIndex !== currentIndex) goToPage(nextIndex);
+      const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? main.clientWidth : 1;
+      main.scrollLeft -= event.deltaY * unit;
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -466,9 +402,6 @@ export default function App() {
       window.setTimeout(() => {
         suppressClick = false;
       }, 0);
-
-      // Settle on whichever page ended up closest to the viewport center.
-      goToPage(nearestPageIndex());
     };
 
     const onClickCapture = (event: MouseEvent) => {
@@ -492,22 +425,22 @@ export default function App() {
       main.removeEventListener("pointercancel", endDrag);
       main.removeEventListener("click", onClickCapture, true);
       main.removeAttribute("data-dragging");
-      window.clearTimeout(lockTimer);
-      window.clearTimeout(settleTimer);
     };
   }, [horizontal, mainRef]);
 
-  // When the layout flips, keep the page the reader was on centered in view.
-  useEffect(() => {
+  // Keep the active page centered when entering horizontal view (or on load in
+  // horizontal), and anchored at its top when flipping back to vertical.
+  useLayoutEffect(() => {
+    if (horizontal) {
+      centerOnSwitchRef.current = false;
+      const el = document.getElementById(activePageRef.current);
+      el?.scrollIntoView({ behavior: "auto", block: "nearest", inline: "center" });
+      return;
+    }
     if (!centerOnSwitchRef.current) return;
     centerOnSwitchRef.current = false;
     const el = document.getElementById(activePageRef.current);
-    if (!el) return;
-    el.scrollIntoView({
-      behavior: "auto",
-      block: horizontal ? "nearest" : "start",
-      inline: horizontal ? "center" : "nearest",
-    });
+    el?.scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
   }, [horizontal]);
 
   // A small nod to anyone who tabs away: nudge them back with a friendlier tab title.
@@ -569,7 +502,6 @@ export default function App() {
       />
       <main
         ref={mainRef}
-        dir={horizontal ? "rtl" : undefined}
         data-scroll-axis={horizontal ? "horizontal" : "vertical"}
         className={`relative z-1 print:block print:h-auto print:overflow-visible print:p-0 ${
           horizontal
@@ -579,7 +511,7 @@ export default function App() {
       >
         <div
           className={`flex shrink-0 [zoom:var(--fit-zoom,1)] gap-[4mm] print:block print:[zoom:1] ${
-            horizontal ? "" : "flex-col"
+            horizontal ? "flex-row-reverse" : "flex-col"
           }`}
         >
           {pageElements}

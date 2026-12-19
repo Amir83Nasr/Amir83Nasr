@@ -4,6 +4,7 @@ type CursorMode = "default" | "page" | "interactive" | "slider" | "copy";
 
 const SLIDER_SELECTOR = "input[type='range']";
 const COPY_SELECTOR = "[data-cursor='copy']";
+const LIGHT_CURSOR_SELECTOR = "[data-cursor='light']";
 const INTERACTIVE_SELECTOR = "a, button, [role='button'], input, textarea, select, summary";
 const PAGE_SELECTOR = "article[data-page]";
 const DARK_SURFACE_SELECTOR = ".bg-ink, .bg-accent, .bg-black, [data-surface='dark']";
@@ -102,6 +103,7 @@ export function CustomCursor() {
       // page, so check the innermost surface instead of just "is it on a page".
       const nextOnLight =
         el !== null &&
+        el.closest(LIGHT_CURSOR_SELECTOR) === null &&
         el.closest(LIGHT_SURFACE_SELECTOR) !== null &&
         el.closest(DARK_SURFACE_SELECTOR) === null;
       if (nextMode !== mode || nextOnLight !== onLight) {

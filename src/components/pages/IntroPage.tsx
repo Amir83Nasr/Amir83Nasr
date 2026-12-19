@@ -30,7 +30,10 @@ export function IntroPage({ id, order }: IntroPageProps) {
     >
       <div className="grid grid-cols-[minmax(0,1fr)_68mm] items-start gap-x-[11mm]">
         <div>
-          <h1 className="text-lift text-lift-title flex flex-col text-[20mm] leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]">
+          <h1
+            data-cursor="light"
+            className="text-lift text-lift-title flex flex-col text-[20mm] leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]"
+          >
             {profile.nameLines.map((line) => (
               <span key={line}>{line}</span>
             ))}
