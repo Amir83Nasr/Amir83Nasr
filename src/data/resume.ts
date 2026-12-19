@@ -212,7 +212,7 @@ export const projectPages: ProjectPage[] = [
         url: "https://github.com/Amir83Nasr/Tarhino",
       },
       {
-        name: "4Soq",
+        name: "ChaharSooq",
         tagline: "Product Management & Accounting Panel",
         description:
           "A Persian, RTL-first product management and accounting platform covering inventory, pricing, sales, invoices, and reports in one administrative workspace, backed by a FastAPI and PostgreSQL backend.",
@@ -227,7 +227,7 @@ export const projectPages: ProjectPage[] = [
           "PostgreSQL",
           "Docker",
         ],
-        url: "https://github.com/Amir83Nasr/4Soq",
+        url: "https://github.com/Amir83Nasr/ChaharSooq",
       },
     ],
   },
