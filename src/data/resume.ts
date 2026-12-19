@@ -39,6 +39,7 @@ export interface Project {
   tagline: string;
   description: string;
   stack: string[];
+  url: string;
 }
 
 export interface ProjectPage {
@@ -173,6 +174,7 @@ export const projectPages: ProjectPage[] = [
           "Redis",
           "Docker",
         ],
+        url: "https://github.com/Amir83Nasr/ToopSet",
       },
       {
         name: "Mahdis",
@@ -189,6 +191,7 @@ export const projectPages: ProjectPage[] = [
           "Bun",
           "Turborepo",
         ],
+        url: "https://github.com/Amir83Nasr/Mahdis",
       },
       {
         name: "Tarhino",
@@ -206,6 +209,7 @@ export const projectPages: ProjectPage[] = [
           "Bun",
           "Turborepo",
         ],
+        url: "https://github.com/Amir83Nasr/Tarhino",
       },
       {
         name: "4Soq",
@@ -223,6 +227,7 @@ export const projectPages: ProjectPage[] = [
           "PostgreSQL",
           "Docker",
         ],
+        url: "https://github.com/Amir83Nasr/4Soq",
       },
     ],
   },
@@ -236,6 +241,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A local-first desktop application for organizing movie and TV libraries. It scans media folders, parses noisy release filenames, matches subtitles, previews rename operations, detects collisions, and provides undoable batch operations.",
         stack: ["Tauri 2", "React", "TypeScript", "Vite", "Tailwind CSS", "Rust", "SQLite"],
+        url: "https://github.com/Amir83Nasr/Renamiq",
       },
       {
         name: "Sep",
@@ -243,6 +249,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A modern Iranian payment gateway platform focused on secure online payments, merchant management, transaction processing, and payment tracking, designed with a clean, accessible interface and a scalable architecture.",
         stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Figma", "GitHub Actions"],
+        url: "https://github.com/Amir83Nasr/Sep",
       },
       {
         name: "FormBuilder",
@@ -250,6 +257,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A full-stack Persian RTL platform featuring a program landing page, online application form, and a protected admin panel for reviewing submissions, built on Next.js, raw SQL with PostgreSQL, and Zod validation.",
         stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Zod", "Docker"],
+        url: "https://github.com/Amir83Nasr/FormBuilder",
       },
     ],
   },
@@ -263,6 +271,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A publish-ready React MapLibre location picker with Persian RTL support, vector tiles, search, GPS, and reverse geocoding without an API key, shipped as an npm package with built-in Qom neighborhood suggestions.",
         stack: ["TypeScript", "React", "MapLibre GL", "Vite", "OpenStreetMap", "npm"],
+        url: "https://github.com/Amir83Nasr/Map",
       },
       {
         name: "BymaxBotVPN",
@@ -270,6 +279,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A Persian-language Telegram bot for managing PiVPN and WireGuard servers, covering accounts, multiple configurations, monthly usage metering, GiB-based Toman billing, and an admin panel for approvals and access.",
         stack: ["Python", "Telegram Bot API", "PiVPN", "WireGuard", "SQLite"],
+        url: "https://github.com/Amir83Nasr/BymaxBotVPN",
       },
       {
         name: "Rastin (dsh-rastin)",
@@ -277,6 +287,7 @@ export const projectPages: ProjectPage[] = [
         description:
           "A Persian RTL Cordis bundle for the DeepSeek Harness Web GUI, bringing right-to-left chat, queue, and task surfaces in embedded IranYekanX typography with per-message direction handling and custom terminal styling.",
         stack: ["JavaScript", "Cordis", "CSS", "IranYekanX", "pnpm"],
+        url: "https://github.com/Amir83Nasr/dsh-rastin",
       },
     ],
   },

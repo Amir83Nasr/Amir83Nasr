@@ -35,7 +35,12 @@ export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
       <div className={PANEL}>
         <div className={LIST}>
           {page.projects.map((project) => (
-            <OutlineCard key={project.name} id={projectAnchor(project.name)} variant="project">
+            <OutlineCard
+              key={project.name}
+              id={projectAnchor(project.name)}
+              variant="project"
+              href={project.url}
+            >
               <h3 className={TITLE}>{project.name}</h3>
               <p className="mt-[2.2mm] text-card-lead leading-tight">{project.tagline}</p>
               <p className="mt-[2.2mm] text-card-text leading-[1.42]">{project.description}</p>
