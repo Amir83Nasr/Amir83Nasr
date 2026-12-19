@@ -1,10 +1,10 @@
 export const PAGE_SCALE_STORAGE_KEY = "resume-page-scale";
-export const PAGE_SCALE_MIN = 0.6;
-export const PAGE_SCALE_MAX = 1.3;
+export const PAGE_SCALE_MIN = 0.75;
+export const PAGE_SCALE_MAX = 1.25;
 export const PAGE_SCALE_STEP = 0.01;
 
 /** Zoom levels where the slider latches with a haptic tick. */
-export const PAGE_SCALE_DETENTS = [0.6, 0.75, 1, 1.2, 1.3] as const;
+export const PAGE_SCALE_DETENTS = [0.75, 1, 1.25] as const;
 export const PAGE_SCALE_SNAP_RADIUS = 0.045;
 
 export function clampPageScale(value: number) {

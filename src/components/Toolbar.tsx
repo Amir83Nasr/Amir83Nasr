@@ -106,16 +106,16 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
       </Tooltip>
 
       <Tooltip label="Download PDF" side={tooltipSide}>
-        <button
-          type="button"
+        <a
+          href={`${import.meta.env.BASE_URL}resume.pdf`}
+          download="Amir Hossein Nasrollahi Resume.pdf"
           aria-label="Download PDF"
           className={`${BUTTON} sel-accent bg-accent hover:bg-accent hover:brightness-[1.12]`}
-          onClick={() => window.print()}
         >
           <DownloadIcon className={ICON} />
           <span className="sm:hidden">PDF</span>
           <span className={LABEL}>Download PDF</span>
-        </button>
+        </a>
       </Tooltip>
     </nav>
   );

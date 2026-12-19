@@ -5,6 +5,7 @@ export interface Profile {
   phone: string;
   handle: string;
   githubUrl: string;
+  telegramUrl: string;
   photo: string;
   photoWebp: string;
 }
@@ -22,11 +23,6 @@ export interface Education {
   university: string;
   college: string;
   period: string;
-}
-
-export interface FocusArea {
-  title: string;
-  description: string;
 }
 
 export interface Certification {
@@ -70,24 +66,10 @@ export const profile: Profile = {
   phone: "09306853363",
   handle: "@amir83nasr",
   githubUrl: "https://github.com/amir83nasr",
+  telegramUrl: "https://t.me/amir83nasr",
   photo: "profile.jpg",
   photoWebp: "profile.webp",
 };
-
-export const focusAreas: FocusArea[] = [
-  {
-    title: "Web Development",
-    description: "Type-safe React, Next.js & TypeScript apps.",
-  },
-  {
-    title: "UI/UX & Design",
-    description: "Interfaces & visual identity in Figma & Adobe.",
-  },
-  {
-    title: "Tools & Systems",
-    description: "Docker, Git, Linux & networking fundamentals.",
-  },
-];
 
 export const about: string[] = [
   "I'm an energetic and passionate person who loves computers, learning new tech, and building cool stuff.",

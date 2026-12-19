@@ -23,8 +23,13 @@ export function ExperiencePage({ id, order }: ExperiencePageProps) {
         action: { kind: "copy", value: profile.phone, name: "Phone number" },
       }}
       footer={{
-        text: `GitHub & Telegram: ${profile.handle}`,
-        action: { kind: "copy", value: profile.handle, name: "Handle" },
+        text: `Telegram: ${profile.handle}`,
+        action: {
+          kind: "link",
+          href: profile.telegramUrl,
+          name: "Telegram",
+          external: true,
+        },
       }}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_70mm] items-start gap-x-[5mm]">

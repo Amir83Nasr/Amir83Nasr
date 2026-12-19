@@ -42,6 +42,66 @@
   --color-grid-line: rgb(255 255 255 / 0.06);
 }
 
+/*
+ * Pointer- and scroll-driven transform inputs are registered as non-inheriting
+ * so updating them only restyles the element that reads them, not its subtree.
+ */
+@property --page-tx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --page-ty {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --page-rx {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --page-ry {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --page-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --page-opacity {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tilt-x {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --tilt-y {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --mark-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --mark-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --mark-r {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 /* ─── TEXT SELECTION ────────────────────────────────────────────── */
 
 /*
@@ -91,12 +151,6 @@
   }
 }
 
-@keyframes gear-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes brand-spin {
   0% {
     transform: rotate(0deg) scale(1);
@@ -137,8 +191,18 @@
     animation-delay: calc(var(--page-order, 0) * 90ms + 50ms);
   }
 
+  /* The banner gears are driven by scroll position (set via --scroll-rot). */
+  .gear-spin,
+  .gear-spin-reverse {
+    transform-origin: center;
+  }
+
   .gear-spin {
-    animation: gear-spin 12s linear infinite;
+    transform: rotate(var(--scroll-rot, 0deg));
+  }
+
+  .gear-spin-reverse {
+    transform: rotate(calc(var(--scroll-rot, 0deg) * -1));
   }
 
   .toast-enter {
@@ -155,8 +219,10 @@
   }
 
   .gear-spin,
+  .gear-spin-reverse,
   .toast-enter {
     animation: none !important;
+    transform: none !important;
   }
 
   .banner-icon {
@@ -166,40 +232,33 @@
 
 /* ─── PAGE HOVER LIFT ───────────────────────────────────────────── */
 
-.page-card {
-  transition:
-    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .page-card[data-hover] {
   box-shadow:
     0 26px 70px rgb(0 0 0 / 0.52),
     0 10px 24px rgb(0 0 0 / 0.34),
     0 0 0 1px rgb(255 255 255 / 0.14);
-  transition:
-    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.12s ease-out;
+  /* No box-shadow transition: it repaints the entire page layer every frame. */
+  transition: transform 0.12s ease-out;
 }
 
 /* Diagonal glossy sheen sweeping corner-to-corner on a slow loop. */
 .page-card::before {
   content: "";
   position: absolute;
-  inset: -75%;
+  inset: 0;
   z-index: 20;
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    transparent 38%,
-    rgb(255 255 255 / 0.10) 44%,
-    rgb(255 255 255 / 0.34) 48%,
+    transparent 20%,
+    rgb(255 255 255 / 0.10) 35%,
+    rgb(255 255 255 / 0.34) 46.25%,
     rgb(255 255 255 / 0.62) 50%,
-    rgb(255 255 255 / 0.34) 52%,
-    rgb(255 255 255 / 0.10) 56%,
-    transparent 62%
+    rgb(255 255 255 / 0.34) 53.75%,
+    rgb(255 255 255 / 0.10) 65%,
+    transparent 80%
   );
-  transform: translate3d(-100%, -100%, 0);
+  transform: translate3d(-250%, -250%, 0);
   will-change: transform;
 }
 
@@ -213,11 +272,11 @@
 @keyframes page-sheen {
   0%,
   16% {
-    transform: translate3d(-100%, -100%, 0);
+    transform: translate3d(-250%, -250%, 0);
   }
   64%,
   100% {
-    transform: translate3d(100%, 100%, 0);
+    transform: translate3d(250%, 250%, 0);
   }
 }
 
@@ -240,6 +299,179 @@
   .page-card[data-hover] {
     transform: none !important;
     box-shadow: none !important;
+  }
+}
+
+/* ─── SURFACE LIFT ──────────────────────────────────────────────── */
+
+/* Elements inside resume pages lift off the sheet on hover. */
+.surface-lift {
+  --lift-y: -0.9mm;
+  --lift-scale: 1.02;
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surface-lift-pill {
+  --lift-y: -0.6mm;
+  --lift-scale: 1.055;
+}
+
+/*
+ * The shadow lives on its own layer and fades via opacity. Transitioning
+ * box-shadow directly repaints the element every frame of the fade.
+ */
+.surface-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 1.6mm 4.4mm rgb(0 0 0 / 0.22),
+    0 0.5mm 1.4mm rgb(0 0 0 / 0.16);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* On dark ink surfaces the drop shadow is invisible: use a light ring + glow instead.
+   Pills keep the plain shadow so accent chips inside dark cards don't get a pale ring. */
+.bg-ink .surface-lift:not(.surface-lift-pill)::before {
+  box-shadow:
+    0 1.6mm 4.4mm rgb(0 0 0 / 0.55),
+    0 0 0 0.35mm color-mix(in oklab, var(--color-on-ink) 30%, transparent),
+    0 0 4mm color-mix(in oklab, var(--color-on-ink) 14%, transparent);
+}
+
+/* Clipped cards would clip a child shadow layer, so they keep a direct shadow. */
+.surface-lift.overflow-hidden::before {
+  display: none;
+}
+
+@media (hover: hover) {
+  .surface-lift:hover {
+    z-index: 2;
+    transform: translateY(var(--lift-y)) scale(var(--lift-scale));
+  }
+
+  .surface-lift:hover::before {
+    opacity: 1;
+  }
+
+  .surface-lift.overflow-hidden:hover {
+    box-shadow:
+      0 1.6mm 4.4mm rgb(0 0 0 / 0.22),
+      0 0.5mm 1.4mm rgb(0 0 0 / 0.16);
+  }
+
+  .bg-ink .surface-lift.overflow-hidden:hover {
+    box-shadow:
+      0 1.6mm 4.4mm rgb(0 0 0 / 0.55),
+      0 0 0 0.35mm color-mix(in oklab, var(--color-on-ink) 30%, transparent),
+      0 0 4mm color-mix(in oklab, var(--color-on-ink) 14%, transparent);
+  }
+}
+
+/* Text that lifts off its surface on hover (glyph-shaped shadow). */
+.text-lift {
+  --text-lift-scale: 1.04;
+  --text-lift-y: -0.5mm;
+  --text-lift-shadow: drop-shadow(0 1.2mm 2.2mm rgb(0 0 0 / 0.28));
+  /* Only transform eases; animating filter repaints the glyphs every frame. */
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.text-lift-title {
+  --text-lift-scale: 1.025;
+  --text-lift-y: -0.8mm;
+}
+
+.text-lift-banner {
+  --text-lift-scale: 1.06;
+  --text-lift-shadow: drop-shadow(0 0 1.8mm rgb(242 239 234 / 0.45));
+}
+
+@media (hover: hover) {
+  .text-lift:hover {
+    transform: translateY(var(--text-lift-y)) scale(var(--text-lift-scale));
+    filter: var(--text-lift-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-lift,
+  .surface-lift::before,
+  .text-lift {
+    transition: none;
+  }
+
+  .surface-lift:hover,
+  .text-lift:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  .surface-lift,
+  .text-lift {
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  .surface-lift::before {
+    display: none !important;
+  }
+}
+
+/* ─── SCROLL DEPTH ──────────────────────────────────────────────── */
+
+@media screen {
+  main[data-scroll-axis="horizontal"] {
+    cursor: grab;
+  }
+
+  main[data-scroll-axis="horizontal"][data-dragging="true"] {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Pages recede as they move away from the viewport center (vars set per frame in App). */
+  .page-card {
+    opacity: var(--page-opacity, 1);
+    transform:
+      perspective(2400px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg))
+      scale(var(--page-scale, 1));
+    transform-origin: center center;
+  }
+}
+
+@keyframes scroll-hint-bob {
+  0%,
+  100% {
+    translate: 0 -1.5px;
+  }
+  50% {
+    translate: 0 2.5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint-icon {
+    animation: scroll-hint-bob 1.5s ease-in-out infinite;
+  }
+}
+
+@media print {
+  .page-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -502,7 +734,6 @@
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s ease;
 }
 
 /* Soft rounded ribbon of dots that chases the pointer and fades out behind it. */
@@ -510,118 +741,144 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: calc(18px - var(--trail-index) * 2.2px);
-  height: calc(18px - var(--trail-index) * 2.2px);
+  width: calc(28px - var(--trail-index) * 2.2px);
+  height: calc(28px - var(--trail-index) * 2.2px);
+  color: #ffffff;
   pointer-events: none;
   opacity: calc(0.42 - var(--trail-index) * 0.062);
-  transition: opacity 0.25s ease;
   will-change: transform;
-}
-
-.custom-cursor__dot::after,
-.custom-cursor__dot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: #ffffff;
-  mix-blend-mode: difference;
-  pointer-events: none;
-}
-
-/* Every cursor dot is a gear that rolls with its own movement. */
-.custom-cursor__dot::after {
-  border-radius: 0;
-  rotate: var(--gear-rotation, 0deg);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='black'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='black'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(45 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(90 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(135 12 12)'/%3E%3C/g%3E%3C/svg%3E")
-    center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='black'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='black'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(45 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(90 12 12)'/%3E%3Crect x='10.1' y='1.2' width='3.8' height='21.6' rx='1' transform='rotate(135 12 12)'/%3E%3C/g%3E%3C/svg%3E")
-    center / contain no-repeat;
-  transition:
-    transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
-    inset 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.24s ease,
-    background 0.24s ease,
-    opacity 0.18s ease;
-}
-
-.custom-cursor__dot::before {
-  opacity: 0;
-  transition:
-    opacity 0.18s ease,
-    transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .custom-cursor__dot:first-of-type {
   opacity: 1;
 }
 
-/* Over the light resume pages: switch to solid ink so the cursor stays readable. */
-.custom-cursor[data-on-page="true"] .custom-cursor__dot::after {
-  background: #111111;
-  mix-blend-mode: normal;
+/* Every cursor dot is a gear that rolls with its own movement (rotated inline in JS). */
+.custom-cursor__gear {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.18s ease;
 }
 
-/* Resting on a resume page: a larger, softer disc. */
-.custom-cursor[data-mode="page"] .custom-cursor__dot:first-of-type::after {
-  transform: scale(1.55);
+.custom-cursor__gear > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Slider / dragging capsule states are drawn by the pseudo-elements. */
+.custom-cursor__dot::after,
+.custom-cursor__dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.custom-cursor__dot::after {
+  transition:
+    inset 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.18s ease;
+}
+
+.custom-cursor__dot::before {
+  transition: opacity 0.18s ease;
+}
+
+/* On the light resume paper: switch to solid ink so the cursor stays readable. */
+.custom-cursor[data-on-light="true"] .custom-cursor__dot {
+  color: #111111;
 }
 
 /* Hovering a link or button inside the content: a compact dot. */
-.custom-cursor[data-mode="interactive"] .custom-cursor__dot:first-of-type::after {
+.custom-cursor[data-mode="interactive"] .custom-cursor__gear > svg {
   transform: scale(0.72);
 }
 
-.custom-cursor[data-pressed="true"] .custom-cursor__dot:first-of-type::after {
+.custom-cursor[data-pressed="true"] .custom-cursor__gear > svg {
   transform: scale(0.5);
 }
 
+/* Copy targets: swap the gear for a black "Copy" badge. */
+.custom-cursor__copy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px 5px 7px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.custom-cursor__copy svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.custom-cursor[data-mode="copy"] .custom-cursor__gear {
+  opacity: 0;
+}
+
+.custom-cursor[data-mode="copy"] .custom-cursor__copy {
+  opacity: 1;
+}
+
+.custom-cursor[data-mode="copy"][data-pressed="true"] .custom-cursor__copy {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
 /* Slider: a hollow capsule with a center knob, like the range handle. */
-.custom-cursor[data-mode="slider"] .custom-cursor__dot:first-of-type::after {
-  inset: -3px -8px;
-  transform: none;
-  rotate: 0deg;
-  border-radius: 9999px;
-  -webkit-mask: none;
-  mask: none;
-  background: radial-gradient(circle, #ffffff 0 2.5px, transparent 3px);
-  box-shadow: inset 0 0 0 2px #ffffff;
+.custom-cursor[data-mode="slider"] .custom-cursor__gear {
+  opacity: 0;
 }
 
-/* Dragging the slider: the capsule stretches, grip dots appear, the trail collapses. */
-.custom-cursor[data-dragging="true"] .custom-cursor__dot:first-of-type::after {
-  inset: -4px -15px;
-  transform: none;
-  rotate: 0deg;
+.custom-cursor[data-mode="slider"] .custom-cursor__dot::after {
+  opacity: 1;
+  inset: -1px -3px;
   border-radius: 9999px;
-  -webkit-mask: none;
-  mask: none;
-  background: radial-gradient(circle, #ffffff 0 4px, transparent 4.6px);
-  box-shadow: inset 0 0 0 2px #ffffff;
+  background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 
-.custom-cursor[data-dragging="true"] .custom-cursor__dot:first-of-type::before {
+/* Dragging the slider: the capsule stretches and grip dots appear. */
+.custom-cursor[data-dragging="true"] .custom-cursor__dot::after {
+  opacity: 1;
+  inset: -1px -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, currentColor 0 4px, transparent 4.6px);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.custom-cursor[data-dragging="true"] .custom-cursor__dot::before {
+  opacity: 1;
   inset: 50% auto auto 50%;
   width: 30px;
   height: 4px;
   margin: -2px 0 0 -15px;
   border-radius: 0;
   background:
-    radial-gradient(circle at 2px 50%, #ffffff 0 1.6px, transparent 2px),
-    radial-gradient(circle at calc(100% - 2px) 50%, #ffffff 0 1.6px, transparent 2px);
-  opacity: 1;
-}
-
-.custom-cursor[data-dragging="true"] .custom-cursor__dot:not(:first-of-type) {
-  opacity: 0.08;
-}
-
-.click-spark {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  mix-blend-mode: difference;
+    radial-gradient(circle at 2px 50%, currentColor 0 1.6px, transparent 2px),
+    radial-gradient(circle at calc(100% - 2px) 50%, currentColor 0 1.6px, transparent 2px);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -638,6 +895,12 @@
 }
 
 /* ─── BASE ──────────────────────────────────────────────────────── */
+
+/* Page rules stay outside layers: browsers ignore @page inside @layer. */
+@page {
+  size: A4;
+  margin: 0;
+}
 
 @layer base {
   html,
@@ -656,11 +919,6 @@
   body {
     background-color: var(--color-background);
     font-family: var(--font-ui);
-  }
-
-  @page {
-    size: A4;
-    margin: 0;
   }
 
   @media print {

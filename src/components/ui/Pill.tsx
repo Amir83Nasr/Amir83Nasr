@@ -13,7 +13,7 @@ const VARIANTS = {
 export function Pill({ variant = "default", children }: PillProps) {
   return (
     <span
-      className={`inline-flex items-center justify-center bg-accent sel-accent leading-none whitespace-nowrap text-on-ink uppercase ${VARIANTS[variant]}`}
+      className={`surface-lift surface-lift-pill inline-flex items-center justify-center bg-accent sel-accent leading-none whitespace-nowrap text-on-ink uppercase ${VARIANTS[variant]}`}
     >
       {children}
     </span>

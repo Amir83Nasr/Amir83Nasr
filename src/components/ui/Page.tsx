@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { Banner, type BannerProps } from "./Banner";
 
 const MAX_TILT_DEG = 2.4;
@@ -27,28 +27,54 @@ export function Page({
   children,
 }: PageProps) {
   const articleRef = useRef<HTMLElement>(null);
+  const frameRef = useRef(0);
+  const pointRef = useRef({ x: 0, y: 0 });
+  const rectRef = useRef<DOMRect | null>(null);
+
+  useEffect(
+    () => () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
 
   // Drive the tilt from pointer position without re-rendering.
   const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
-    articleRef.current?.setAttribute("data-hover", "");
+    const el = articleRef.current;
+    if (!el) return;
+    rectRef.current = el.getBoundingClientRect();
+    el.setAttribute("data-hover", "");
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    const el = articleRef.current;
-    if (!el || event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    el.style.setProperty("--tilt-y", `${((x - 0.5) * 2 * MAX_TILT_DEG).toFixed(3)}deg`);
-    el.style.setProperty("--tilt-x", `${((0.5 - y) * 2 * MAX_TILT_DEG).toFixed(3)}deg`);
+    pointRef.current.x = event.clientX;
+    pointRef.current.y = event.clientY;
+    // Batch to one style write per frame so pointer tracking stays cheap.
+    if (frameRef.current) return;
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = 0;
+      const el = articleRef.current;
+      if (!el) return;
+      const rect = rectRef.current ?? el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (pointRef.current.x - rect.left) / rect.width;
+      const y = (pointRef.current.y - rect.top) / rect.height;
+      el.style.setProperty("--tilt-y", `${((x - 0.5) * 2 * MAX_TILT_DEG).toFixed(3)}deg`);
+      el.style.setProperty("--tilt-x", `${((0.5 - y) * 2 * MAX_TILT_DEG).toFixed(3)}deg`);
+    });
   };
 
   const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
     const el = articleRef.current;
     if (!el || event.pointerType !== "mouse") return;
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    }
+    rectRef.current = null;
     el.removeAttribute("data-hover");
     el.style.removeProperty("--tilt-x");
     el.style.removeProperty("--tilt-y");

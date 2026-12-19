@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import {
   certifications,
   experiences,
-  focusAreas,
   mainSkills,
   projectAnchor,
   projectPages,
@@ -30,10 +29,10 @@ const PAGE_ENTRIES: RailPage[] = [
   {
     id: "intro",
     label: "Intro",
-    summary: `About · ${mainSkills.length} skills · ${focusAreas.length} focus areas`,
+    summary: `About · ${mainSkills.length} skills`,
     sections: [
       { id: "about", label: "About Me" },
-      { id: "what-i-do", label: "What I Do" },
+      { id: "main-skills", label: "Main Skills" },
     ],
   },
   {
@@ -115,10 +114,28 @@ export default function App() {
   const mainRef = useFitToViewport(horizontal, pageScale);
   const activePageRef = useRef(activePage);
   const centerOnSwitchRef = useRef(false);
+  const hasScrolledRef = useRef(false);
+  const [hintVisible, setHintVisible] = useState(true);
 
   useEffect(() => {
     activePageRef.current = activePage;
   }, [activePage]);
+
+  // The first timer is enough; the hint also hides on the first scroll or click.
+  useEffect(() => {
+    if (!hintVisible) return;
+    const timer = window.setTimeout(() => setHintVisible(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [hintVisible]);
+
+  // Lets CSS scope the drag cursor to the horizontal canvas.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.scrollAxis = horizontal ? "horizontal" : "vertical";
+    return () => {
+      delete root.dataset.scrollAxis;
+    };
+  }, [horizontal]);
 
   useEffect(() => {
     try {
@@ -209,16 +226,24 @@ export default function App() {
     notify(ok ? "Link copied to clipboard" : "Couldn't copy the link");
   }, [notify]);
 
-  // Keep the page rail in sync with whichever page sits closest to the viewport center.
+  // Track the active page, scroll distance and each page's depth offset.
   useEffect(() => {
-    const scroller = horizontal ? mainRef.current : window;
-    if (!scroller) return;
+    const main = mainRef.current;
+    const scroller = horizontal ? main : window;
+    if (!scroller || !main) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Set the gear turn directly on the gears: setting it on the root would make
+    // the inherited custom property invalidate styles across the whole document
+    // on every scroll frame.
+    const gears = document.querySelectorAll<SVGElement>(".gear-spin, .gear-spin-reverse");
 
     let frame = 0;
     const update = () => {
       frame = 0;
       const centerX = window.innerWidth / 2;
       const centerY = window.innerHeight / 2;
+      const viewCenter = horizontal ? centerX : centerY;
+      const halfSpan = (horizontal ? window.innerWidth : window.innerHeight) * 0.9;
       let bestId = PAGE_ENTRIES[0].id;
       let bestDistance = Number.POSITIVE_INFINITY;
 
@@ -226,15 +251,48 @@ export default function App() {
         const el = document.getElementById(entry.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        const distance = horizontal
-          ? Math.abs(rect.left + rect.width / 2 - centerX)
-          : Math.abs(rect.top + rect.height / 2 - centerY);
+        const pageCenter = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+        const distance = Math.abs(pageCenter - viewCenter);
         if (distance < bestDistance) {
           bestDistance = distance;
           bestId = entry.id;
         }
+
+        // Pages away from the viewport center recede like sheets in a stack / coverflow.
+        if (!reduceMotion) {
+          const t = Math.max(-1, Math.min(1, (pageCenter - viewCenter) / halfSpan));
+          const abs = Math.abs(t);
+          if (horizontal) {
+            el.style.setProperty("--page-tx", `${(-t * 12).toFixed(2)}px`);
+            el.style.setProperty("--page-ty", "0px");
+            el.style.setProperty("--page-ry", `${(t * 8).toFixed(2)}deg`);
+            el.style.setProperty("--page-rx", "0deg");
+            el.style.setProperty("--page-scale", (1 - abs * 0.06).toFixed(3));
+            el.style.setProperty("--page-opacity", (1 - abs * 0.3).toFixed(3));
+          } else {
+            el.style.setProperty("--page-ty", `${(t * -16).toFixed(2)}px`);
+            el.style.setProperty("--page-tx", "0px");
+            el.style.setProperty("--page-rx", `${(-t * 4.5).toFixed(2)}deg`);
+            el.style.setProperty("--page-ry", "0deg");
+            el.style.setProperty("--page-scale", (1 - abs * 0.05).toFixed(3));
+            el.style.setProperty("--page-opacity", (1 - abs * 0.32).toFixed(3));
+          }
+        }
       }
       setActivePage((current) => (current === bestId ? current : bestId));
+
+      const traveled = horizontal
+        ? Math.abs(main.scrollLeft)
+        : Math.max(0, window.scrollY);
+
+      // Banner gears turn with the scroll distance (right gear counter-rotates in CSS).
+      const rot = `${(traveled * 0.22).toFixed(1)}deg`;
+      gears.forEach((gear) => gear.style.setProperty("--scroll-rot", rot));
+
+      if (!hasScrolledRef.current && traveled > 40) {
+        hasScrolledRef.current = true;
+        setHintVisible(false);
+      }
     };
 
     const onScroll = () => {
@@ -248,6 +306,159 @@ export default function App() {
       scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
+    };
+  }, [horizontal, mainRef, pageScale]);
+
+  // Horizontal view: the wheel steps page by page, and the canvas can be dragged like a deck.
+  useEffect(() => {
+    if (!horizontal) return;
+    const main = mainRef.current;
+    if (!main) return;
+
+    let wheelLocked = false;
+    let lockTimer = 0;
+    let settleTimer = 0;
+    let drag: { pointerId: number; startX: number; startLeft: number; moved: boolean } | null = null;
+    let suppressClick = false;
+
+    // The page whose (untransformed) layout box sits closest to the viewport center.
+    const nearestPageIndex = () => {
+      const mainRect = main.getBoundingClientRect();
+      const center = mainRect.left + mainRect.width / 2;
+      let best = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      PAGE_ENTRIES.forEach((entry, index) => {
+        const el = document.getElementById(entry.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const tx = Number.parseFloat(el.style.getPropertyValue("--page-tx")) || 0;
+        const distance = Math.abs(rect.left + rect.width / 2 - tx - center);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      });
+      return best;
+    };
+
+    const goToPage = (index: number) => {
+      const entry = PAGE_ENTRIES[index];
+      const el = entry ? document.getElementById(entry.id) : null;
+      if (!entry || !el) return;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Center on the page's layout box: scrollIntoView would use its transformed
+      // (tilted/translated) box, leaving the settled page a few pixels off-center.
+      const mainRect = main.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const tx = Number.parseFloat(el.style.getPropertyValue("--page-tx")) || 0;
+      const layoutCenter = rect.left + rect.width / 2 - tx;
+      const delta = layoutCenter - (mainRect.left + mainRect.width / 2);
+      main.scrollBy({ left: delta, behavior: reduceMotion ? "auto" : "smooth" });
+      setActivePage(entry.id);
+
+      // Perspective shifts the projected box a little; nudge once the page is flat.
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(
+        () => {
+          if (reduceMotion || drag) return;
+          const page = document.getElementById(entry.id);
+          if (!page || nearestPageIndex() !== index) return;
+          const mainRect2 = main.getBoundingClientRect();
+          const rect2 = page.getBoundingClientRect();
+          const tx2 = Number.parseFloat(page.style.getPropertyValue("--page-tx")) || 0;
+          const residual =
+            rect2.left + rect2.width / 2 - tx2 - (mainRect2.left + mainRect2.width / 2);
+          if (Math.abs(residual) > 1.5) {
+            main.scrollBy({ left: residual, behavior: "smooth" });
+          }
+        },
+        reduceMotion ? 0 : 480,
+      );
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return;
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (Math.abs(delta) < 2) return;
+      event.preventDefault();
+      if (wheelLocked) return;
+      wheelLocked = true;
+      window.clearTimeout(lockTimer);
+      lockTimer = window.setTimeout(() => {
+        wheelLocked = false;
+      }, 420);
+      const currentIndex = nearestPageIndex();
+      const nextIndex = Math.max(
+        0,
+        Math.min(PAGE_ENTRIES.length - 1, currentIndex + (delta > 0 ? 1 : -1)),
+      );
+      if (nextIndex !== currentIndex) goToPage(nextIndex);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("a, button, input, textarea, select, summary")) return;
+      event.preventDefault();
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startLeft: main.scrollLeft,
+        moved: false,
+      };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 5) return;
+        drag.moved = true;
+        main.setAttribute("data-dragging", "true");
+        main.setPointerCapture(event.pointerId);
+      }
+      main.scrollLeft = drag.startLeft - dx;
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const dragged = drag.moved;
+      drag = null;
+      if (!dragged) return;
+      main.removeAttribute("data-dragging");
+      if (main.hasPointerCapture(event.pointerId)) main.releasePointerCapture(event.pointerId);
+      suppressClick = true;
+      window.setTimeout(() => {
+        suppressClick = false;
+      }, 0);
+
+      // Settle on whichever page ended up closest to the viewport center.
+      goToPage(nearestPageIndex());
+    };
+
+    const onClickCapture = (event: MouseEvent) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    main.addEventListener("wheel", onWheel, { passive: false });
+    main.addEventListener("pointerdown", onPointerDown);
+    main.addEventListener("pointermove", onPointerMove);
+    main.addEventListener("pointerup", endDrag);
+    main.addEventListener("pointercancel", endDrag);
+    main.addEventListener("click", onClickCapture, true);
+    return () => {
+      main.removeEventListener("wheel", onWheel);
+      main.removeEventListener("pointerdown", onPointerDown);
+      main.removeEventListener("pointermove", onPointerMove);
+      main.removeEventListener("pointerup", endDrag);
+      main.removeEventListener("pointercancel", endDrag);
+      main.removeEventListener("click", onClickCapture, true);
+      main.removeAttribute("data-dragging");
+      window.clearTimeout(lockTimer);
+      window.clearTimeout(settleTimer);
     };
   }, [horizontal, mainRef]);
 
@@ -304,6 +515,17 @@ export default function App() {
           />
         </>
       )}
+      <button
+        type="button"
+        onClick={() => setHintVisible(false)}
+        data-hidden={!hintVisible || undefined}
+        aria-hidden={!hintVisible || undefined}
+        tabIndex={hintVisible ? undefined : -1}
+        className="sel-ink fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-ink px-3.5 py-2 font-ui text-xs font-semibold whitespace-nowrap text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+2rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none print:hidden min-[920px]:flex"
+      >
+        {horizontal ? <SwipeIcon /> : <ScrollIcon />}
+        <span>{horizontal ? "Drag, swipe or scroll" : "Scroll to explore"}</span>
+      </button>
       <CardScaleSlider scale={pageScale} onChange={changePageScale} />
       <Toolbar
         horizontal={horizontal}
@@ -313,6 +535,7 @@ export default function App() {
       <main
         ref={mainRef}
         dir={horizontal ? "rtl" : undefined}
+        data-scroll-axis={horizontal ? "horizontal" : "vertical"}
         className={`relative z-1 print:block print:h-auto print:overflow-visible print:p-0 ${
           horizontal
             ? "flex h-dvh items-center overflow-x-auto overflow-y-hidden py-4 px-[max(0px,calc((100vw-210mm*var(--fit-zoom,1))/2))]"
@@ -338,5 +561,42 @@ export default function App() {
       </main>
       <CustomCursor />
     </>
+  );
+}
+
+function ScrollIcon() {
+  return (
+    <svg
+      className="scroll-hint-icon size-4 shrink-0 text-on-ink/80"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14" />
+      <path d="m6 13 6 6 6-6" />
+    </svg>
+  );
+}
+
+function SwipeIcon() {
+  return (
+    <svg
+      className="scroll-hint-icon size-4 shrink-0 text-on-ink/80"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 12h16" />
+      <path d="m8 8-4 4 4 4" />
+      <path d="m16 8 4 4-4 4" />
+    </svg>
   );
 }

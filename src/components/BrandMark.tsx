@@ -85,7 +85,7 @@ export function BrandMark() {
         }}
         className="brand-mark group block cursor-pointer rounded-[1.15rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-ink"
       >
-        <span className="grid size-14 place-items-center rounded-[1.15rem] bg-black shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-105 group-hover:shadow-[0_12px_34px_rgb(0_0_0/0.45)] group-active:scale-95 motion-reduce:transition-none">
+        <span className="grid size-14 place-items-center rounded-[1.15rem] bg-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-105 group-hover:shadow-[0_12px_34px_rgb(0_0_0/0.45)] group-active:scale-95 motion-reduce:transition-none">
           <span key={spinCount} className={`block ${spinCount > 0 ? "brand-mark-spin" : ""}`}>
             <img
               src={`${base}logo-mark.png`}

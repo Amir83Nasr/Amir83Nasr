@@ -17,7 +17,7 @@ const TEXT_CLASS =
 const ICON_CLASS =
   "banner-icon absolute left-full top-1/2 ml-[2.2mm] size-[4.2mm] -translate-y-1/2 opacity-55 transition-opacity duration-200 group-hover/text:opacity-100 motion-reduce:transition-none print:hidden";
 const INTERACTIVE_CLASS =
-  "group/text cursor-pointer rounded-[2mm] px-[2mm] transition-[filter] duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-[1.5mm] focus-visible:outline-on-ink active:brightness-90 motion-reduce:transition-none";
+  "text-lift text-lift-banner group/text cursor-pointer rounded-[2mm] px-[2mm] focus-visible:outline-2 focus-visible:outline-offset-[1.5mm] focus-visible:outline-on-ink";
 
 export function Banner({ text, flipped = false, action }: BannerProps) {
   const vertical = flipped ? "bottom-[5.5mm]" : "top-[5.5mm]";
@@ -30,7 +30,10 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
   };
 
   return (
-    <div className="group/banner relative h-full text-ink">
+    <div
+      data-surface="dark"
+      className="group/banner relative h-full text-ink"
+    >
       <svg
         className={`absolute -top-[2px] left-1/2 block h-[calc(100%+4px)] w-[calc(100%-50mm)] -translate-x-1/2 ${flipped ? "-scale-y-100" : ""}`}
         viewBox="0 0 1000 100"
@@ -73,10 +76,10 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
           </a>
         )}
         {!action && (
-          <span className={`${TEXT_CLASS} pointer-events-none`}>{text}</span>
+          <span className={`${TEXT_CLASS} text-lift text-lift-banner pointer-events-none`}>{text}</span>
         )}
       </div>
-      <Gear className={`${GEAR_CLASS} gear-spin right-[5.5mm] ${vertical}`} />
+      <Gear className={`${GEAR_CLASS} gear-spin gear-spin-reverse right-[5.5mm] ${vertical}`} />
     </div>
   );
 }

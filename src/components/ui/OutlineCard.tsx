@@ -13,7 +13,10 @@ const VARIANTS = {
 
 export function OutlineCard({ id, variant = "default", children }: OutlineCardProps) {
   return (
-    <article id={id} className={`scroll-mt-6 border-[0.35mm] border-on-ink ${VARIANTS[variant]}`}>
+    <article
+      id={id}
+      className={`surface-lift scroll-mt-6 border-[0.35mm] border-on-ink ${VARIANTS[variant]}`}
+    >
       {children}
     </article>
   );

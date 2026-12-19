@@ -1,5 +1,7 @@
-import { about, focusAreas, mainSkills, profile } from "../../data/resume";
+import { about, mainSkills, profile } from "../../data/resume";
+import { copyText } from "../../lib/clipboard";
 import { Page } from "../ui/Page";
+import { useToast } from "../ui/ToastContext";
 import { Pill } from "../ui/Pill";
 import { TabCard } from "../ui/TabCard";
 
@@ -10,6 +12,12 @@ interface IntroPageProps {
 
 export function IntroPage({ id, order }: IntroPageProps) {
   const base = import.meta.env.BASE_URL;
+  const { notify } = useToast();
+
+  const handleCopyAbout = async () => {
+    const ok = await copyText(about.join("\n\n"));
+    notify(ok ? "About Me copied" : "Couldn't copy About Me");
+  };
 
   return (
     <Page
@@ -22,7 +30,7 @@ export function IntroPage({ id, order }: IntroPageProps) {
     >
       <div className="grid grid-cols-[minmax(0,1fr)_68mm] items-start gap-x-[11mm]">
         <div>
-          <h1 className="flex flex-col text-[20mm] leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]">
+          <h1 className="text-lift text-lift-title flex flex-col text-[20mm] leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]">
             {profile.nameLines.map((line) => (
               <span key={line}>{line}</span>
             ))}
@@ -36,26 +44,40 @@ export function IntroPage({ id, order }: IntroPageProps) {
             ))}
           </div>
 
-          <h2
-            id="about"
-            className="mt-[7.5mm] mb-[5mm] scroll-mt-6 text-section-title leading-none tracking-[0.02em]"
+          <div
+            role="button"
+            tabIndex={0}
+            data-cursor="copy"
+            aria-label="Copy About Me"
+            onClick={() => void handleCopyAbout()}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              void handleCopyAbout();
+            }}
+            className="text-lift mt-[7.5mm] cursor-pointer rounded-[2mm] focus-visible:outline-2 focus-visible:outline-offset-[1.5mm] focus-visible:outline-ink"
           >
-            About Me
-          </h2>
-          <div className="flex flex-col gap-[3.4mm]">
-            {about.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="font-body text-body leading-[1.42] tracking-[0.015em]"
-              >
-                {paragraph}
-              </p>
-            ))}
+            <h2
+              id="about"
+              className="mb-[5mm] scroll-mt-6 text-section-title leading-none tracking-[0.02em]"
+            >
+              About Me
+            </h2>
+            <div className="flex flex-col gap-[3.4mm]">
+              {about.map((paragraph) => (
+                <p
+                  key={paragraph}
+                  className="font-body text-body leading-[1.42] tracking-[0.015em]"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
 
         <aside>
-          <figure className="h-[96mm] overflow-hidden rounded-[4mm] border-[1.8mm] border-ink bg-ink">
+          <figure className="surface-lift h-[96mm] overflow-hidden rounded-[4mm] border-[1.8mm] border-ink bg-ink">
             <picture>
               <source srcSet={`${base}${profile.photoWebp}`} type="image/webp" />
               <img
@@ -70,7 +92,7 @@ export function IntroPage({ id, order }: IntroPageProps) {
             </picture>
           </figure>
 
-          <TabCard title="Main Skills" className="mt-[6.5mm]">
+          <TabCard id="main-skills" title="Main Skills" className="mt-[6.5mm]">
             <div className="flex flex-wrap gap-[1.9mm]">
               {mainSkills.map((skill) => (
                 <Pill key={skill}>{skill}</Pill>
@@ -79,17 +101,6 @@ export function IntroPage({ id, order }: IntroPageProps) {
           </TabCard>
         </aside>
       </div>
-
-      <TabCard id="what-i-do" title="What I Do" className="mt-[6mm]">
-        <div className="grid grid-cols-3 gap-x-[5mm]">
-          {focusAreas.map((area) => (
-            <div key={area.title}>
-              <h3 className="text-card-lead leading-[1.1]">{area.title}</h3>
-              <p className="mt-[1.4mm] text-card-meta leading-[1.35]">{area.description}</p>
-            </div>
-          ))}
-        </div>
-      </TabCard>
     </Page>
   );
 }

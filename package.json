@@ -9,7 +9,8 @@
     "preview": "vp preview",
     "check": "vp check",
     "lint": "vp lint",
-    "fmt": "vp fmt"
+    "fmt": "vp fmt",
+    "pdf": "pnpm build && node scripts/generate-pdf.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -21,6 +22,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "1.63.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
     "vite": "catalog:",
