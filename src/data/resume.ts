@@ -20,7 +20,6 @@ export interface Education {
   title: string;
   field: string;
   university: string;
-  college: string;
   period: string;
 }
 
@@ -30,6 +29,11 @@ export interface Certification {
   provider: string;
 }
 
+export interface SkillGroup {
+  label: string;
+  items: string[];
+}
+
 export interface Project {
   name: string;
   tagline: string;
@@ -37,16 +41,10 @@ export interface Project {
   stack: string[];
 }
 
-export interface AdditionalProject {
-  name: string;
-  description: string;
-}
-
 export interface ProjectPage {
   header: string;
   footer?: string;
   projects: Project[];
-  additional?: AdditionalProject[];
   link?: { label: string; url: string };
 }
 
@@ -70,28 +68,31 @@ export const profile: Profile = {
 };
 
 export const about: string[] = [
-  "I'm an energetic and passionate person who loves computers, learning new tech, and building cool stuff.",
-  "Ever since I was a kid, I've loved art and design — so naturally, I ended up blending creativity with technology.",
-  "I'm more than committed to things that matter to me. I won't let go until I reach the quality I have in mind.",
-  "I believe in doing things the right and proper way, not just the easiest way.",
-  "I always try to deliver my work precisely and with excellence.",
-  "Organization and attention to detail whether in real life or in my work are my number one principles.",
+  "I am a full-stack web developer and UI/UX designer passionate about computers and building reliable products.",
+  "Since childhood, art and design have inspired me, leading me to blend creativity with software engineering.",
+  "Alongside my Computer Engineering studies at the University of Tehran, I build Persian-first web platforms.",
+  "I refine every project until it meets the quality standard I have in mind.",
+  "I believe in building things properly rather than taking shortcuts.",
+  "I value clean architecture, readable code, and thoughtful interfaces, and I deliver work with precision.",
+  "Organization and attention to detail, in both my work and daily life, are principles I never compromise on.",
 ];
 
-export const mainSkills: string[] = [
-  "Photoshop",
-  "Illustrator",
-  "Figma",
-  "FastAPI",
-  "PostgreSQL",
-  "MongoDB",
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Docker",
-  "Git",
-  "Network+",
+export const skillGroups: SkillGroup[] = [
+  {
+    label: "Design",
+    items: ["Photoshop", "Illustrator", "Figma"],
+  },
+  {
+    label: "Frontend",
+    items: ["TypeScript", "React", "Next.js"],
+  },
+  {
+    label: "Backend & Tools",
+    items: ["FastAPI", "PostgreSQL", "MongoDB", "Redis", "Docker", "Git", "Network+"],
+  },
 ];
+
+export const mainSkills: string[] = skillGroups.flatMap((group) => group.items);
 
 export const experiences: Experience[] = [
   {
@@ -130,10 +131,15 @@ export const experiences: Experience[] = [
 
 export const educations: Education[] = [
   {
-    title: "Bachelor Student",
+    title: "Master's",
+    field: "Information Technology (IT)",
+    university: "University of Tehran, Farabi",
+    period: "2026 - Present",
+  },
+  {
+    title: "Bachelor's",
     field: "Computer Engineering",
-    university: "University of Tehran",
-    college: "College of Farabi",
+    university: "University of Tehran, Farabi",
     period: "2022 - 2026",
   },
 ];
@@ -155,7 +161,7 @@ export const projectPages: ProjectPage[] = [
         name: "ToopSet",
         tagline: "Full-Stack Sports Court Reservation Platform",
         description:
-          "A Persian-first sports court discovery and reservation platform designed for real-world booking workflows. Includes role-based dashboards, real-time availability, booking management, payment simulation, authentication, and administrative tools.",
+          "A Persian-first sports court discovery and reservation platform designed for real-world booking workflows. Includes role-based dashboards, real-time availability, booking management, payment processing, authentication, and administrative tools.",
         stack: [
           "Next.js",
           "React",
@@ -169,18 +175,54 @@ export const projectPages: ProjectPage[] = [
         ],
       },
       {
-        name: "1DRouter",
-        tagline: "Local AI Routing Gateway & Dashboard",
+        name: "Mahdis",
+        tagline: "Clothing Retail Suite: Storefront, Back Office & Cashier",
         description:
-          "An OpenAI-compatible local AI gateway that routes requests across multiple upstream providers. Provides model and account fallback, OAuth and API-key management, token usage tracking, request/response translation, and a web dashboard.",
-        stack: ["TypeScript", "Next.js", "Node.js", "OpenAI-Compatible APIs", "Docker", "npm"],
+          "A Persian-first retail platform for a clothing business, uniting an online storefront, back-office management, production workshop workflows, and a point-of-sale cashier system in a single Turborepo monorepo.",
+        stack: [
+          "Next.js",
+          "NestJS",
+          "TypeScript",
+          "Prisma",
+          "PostgreSQL",
+          "Redis",
+          "Bun",
+          "Turborepo",
+        ],
       },
       {
-        name: "Renamiq",
-        tagline: "Cross-Platform Media Organization Desktop App",
+        name: "Tarhino",
+        tagline: "Teacher Lesson Planning & Schedule Management Platform",
         description:
-          "A local-first desktop application for organizing movie and TV libraries. It scans media folders, parses noisy release filenames, matches subtitles, previews rename operations, detects collisions, and provides undoable batch operations.",
-        stack: ["Tauri 2", "React", "TypeScript", "Vite", "Tailwind CSS", "Rust", "SQLite"],
+          "A mobile-first Persian RTL teacher toolkit that brings class books, a Jalali planner, lesson plans, a file library, and the Shahr Riyazi math game together in one workspace for daily classroom workflows.",
+        stack: [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "Zustand",
+          "FastAPI",
+          "PostgreSQL",
+          "Bun",
+          "Turborepo",
+        ],
+      },
+      {
+        name: "4Soq",
+        tagline: "Product Management & Accounting Panel",
+        description:
+          "A Persian, RTL-first product management and accounting platform covering inventory, pricing, sales, invoices, and reports in one administrative workspace, backed by a FastAPI and PostgreSQL backend.",
+        stack: [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "shadcn/ui",
+          "FastAPI",
+          "SQLAlchemy",
+          "PostgreSQL",
+          "Docker",
+        ],
       },
     ],
   },
@@ -189,57 +231,53 @@ export const projectPages: ProjectPage[] = [
     footer: `Git Hub: ${displayUrl(profile.githubUrl)}`,
     projects: [
       {
-        name: "Rastin",
-        tagline: "Farsi Translation Chrome Extension",
+        name: "Renamiq",
+        tagline: "Cross-Platform Media Organization Desktop App",
         description:
-          "A lightweight Chrome extension that translates non-Persian web pages into Farsi while preserving technical content. Provides full-page translation, RTL layout, select-to-translate, intelligent code detection, translation caching, progressive rendering, and instant restoration.",
-        stack: [
-          "JavaScript",
-          "Chrome Extension API",
-          "Manifest V3",
-          "Google Translate API",
-          "RTL",
-          "Iran Yekan X",
-        ],
+          "A local-first desktop application for organizing movie and TV libraries. It scans media folders, parses noisy release filenames, matches subtitles, previews rename operations, detects collisions, and provides undoable batch operations.",
+        stack: ["Tauri 2", "React", "TypeScript", "Vite", "Tailwind CSS", "Rust", "SQLite"],
       },
       {
-        name: "Tarhino",
-        tagline: "Teacher Lesson Planning & Schedule Management Platform",
+        name: "Sep",
+        tagline: "Iranian Payment Gateway Platform",
         description:
-          "A mobile-first Persian and RTL platform for lesson planning and schedule management. Designed around school, class, subject, schedule, and teacher workflows with a modern full-stack architecture.",
-        stack: [
-          "Next.js",
-          "React",
-          "TypeScript",
-          "Tailwind CSS",
-          "shadcn/ui",
-          "Zustand",
-          "TanStack Query",
-          "FastAPI",
-          "PostgreSQL",
-          "pnpm",
-          "Turborepo",
-          "uv",
-        ],
+          "A modern Iranian payment gateway platform focused on secure online payments, merchant management, transaction processing, and payment tracking, designed with a clean, accessible interface and a scalable architecture.",
+        stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Figma", "GitHub Actions"],
+      },
+      {
+        name: "FormBuilder",
+        tagline: "Persian Program Landing, Application Form & Admin Panel",
+        description:
+          "A full-stack Persian RTL platform featuring a program landing page, online application form, and a protected admin panel for reviewing submissions, built on Next.js, raw SQL with PostgreSQL, and Zod validation.",
+        stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Zod", "Docker"],
       },
     ],
-    additional: [
-      {
-        name: "ShahrAra",
-        description:
-          "Municipal engagement platform for reporting urban problems and submitting improvement ideas through an interactive map.",
-      },
-      {
-        name: "Habitt",
-        description:
-          "Terminal-based habit tracker with Todo management, activity tracking, Jalali calendar, Pomodoro, statistics, and an extensible plugin system.",
-      },
+  },
+  {
+    header: "Personal Projects",
+    footer: `Git Hub: ${displayUrl(profile.githubUrl)}`,
+    projects: [
       {
         name: "@amir83nasr/map",
+        tagline: "MapLibre GL Location Picker for React",
         description:
-          "Publish-ready React MapLibre location picker with Persian RTL support, vector maps, search, reverse geocoding, snap-to-road interaction, configurable controls, and built-in Persian map typography.",
+          "A publish-ready React MapLibre location picker with Persian RTL support, vector tiles, search, GPS, and reverse geocoding without an API key, shipped as an npm package with built-in Qom neighborhood suggestions.",
+        stack: ["TypeScript", "React", "MapLibre GL", "Vite", "OpenStreetMap", "npm"],
+      },
+      {
+        name: "BymaxBotVPN",
+        tagline: "Telegram Bot for PiVPN & WireGuard Management",
+        description:
+          "A Persian-language Telegram bot for managing PiVPN and WireGuard servers, covering accounts, multiple configurations, monthly usage metering, GiB-based Toman billing, and an admin panel for approvals and access.",
+        stack: ["Python", "Telegram Bot API", "PiVPN", "WireGuard", "SQLite"],
+      },
+      {
+        name: "Rastin (dsh-rastin)",
+        tagline: "Persian RTL Bundle for DeepSeek Harness Web GUI",
+        description:
+          "A Persian RTL Cordis bundle for the DeepSeek Harness Web GUI, bringing right-to-left chat, queue, and task surfaces in embedded IranYekanX typography with per-message direction handling and custom terminal styling.",
+        stack: ["JavaScript", "Cordis", "CSS", "IranYekanX", "pnpm"],
       },
     ],
-    link: { label: "GitHub:", url: "https://github.com/Amir83Nasr" },
   },
 ];

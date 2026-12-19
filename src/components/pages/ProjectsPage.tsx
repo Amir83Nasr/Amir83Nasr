@@ -1,4 +1,4 @@
-import { displayUrl, profile, projectAnchor, type ProjectPage } from "../../data/resume";
+import { profile, projectAnchor, type ProjectPage } from "../../data/resume";
 import { OutlineCard } from "../ui/OutlineCard";
 import { Page } from "../ui/Page";
 
@@ -45,22 +45,6 @@ export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
               </p>
             </OutlineCard>
           ))}
-
-          {page.additional && (
-            <OutlineCard id="additional-projects" variant="project">
-              <h3 className={TITLE}>Additional Projects</h3>
-              {page.additional.map((item) => (
-                <p key={item.name} className="mt-[2mm] text-card-meta leading-[1.38]">
-                  <strong>{item.name}</strong> — {item.description}
-                </p>
-              ))}
-              {page.link && (
-                <p className="mt-[2.6mm] text-card-meta leading-[1.3] underline underline-offset-[0.6mm]">
-                  <strong>{page.link.label}</strong> {displayUrl(page.link.url)}
-                </p>
-              )}
-            </OutlineCard>
-          )}
         </div>
       </div>
     </Page>

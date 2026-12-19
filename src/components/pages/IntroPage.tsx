@@ -1,4 +1,4 @@
-import { about, mainSkills, profile } from "../../data/resume";
+import { about, profile, skillGroups } from "../../data/resume";
 import { copyText } from "../../lib/clipboard";
 import { Page } from "../ui/Page";
 import { useToast } from "../ui/ToastContext";
@@ -93,9 +93,18 @@ export function IntroPage({ id, order }: IntroPageProps) {
           </figure>
 
           <TabCard id="main-skills" title="Main Skills" className="mt-[6.5mm]">
-            <div className="flex flex-wrap gap-[1.9mm]">
-              {mainSkills.map((skill) => (
-                <Pill key={skill}>{skill}</Pill>
+            <div className="flex flex-col gap-[2.6mm]">
+              {skillGroups.map((group) => (
+                <div key={group.label}>
+                  <h3 className="mb-[1.6mm] text-card-meta leading-none tracking-wider uppercase opacity-70">
+                    {group.label}
+                  </h3>
+                  <div className="flex flex-wrap gap-[1.9mm]">
+                    {group.items.map((skill) => (
+                      <Pill key={skill}>{skill}</Pill>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </TabCard>

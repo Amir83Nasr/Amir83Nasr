@@ -54,14 +54,15 @@ export function ExperiencePage({ id, order }: ExperiencePageProps) {
           <TabCard title="Educations">
             <div className={LIST}>
               {educations.map((item) => (
-                <OutlineCard key={item.title}>
-                  <h3 className={TITLE}>{item.title}</h3>
+                <OutlineCard key={`${item.title}-${item.period}`}>
+                  <div className="flex items-baseline justify-between gap-[2mm]">
+                    <h3 className={TITLE}>{item.title}</h3>
+                    <span className="text-card-meta tracking-[0.03em] whitespace-nowrap opacity-[0.72]">
+                      {item.period}
+                    </span>
+                  </div>
                   <p className={SUBTITLE}>{item.field}</p>
                   <p className={LINE}>{item.university}</p>
-                  <p className={LINE}>{item.college}</p>
-                  <p className="mt-[1.3mm] text-card-meta leading-[1.35] opacity-[0.72]">
-                    {item.period}
-                  </p>
                 </OutlineCard>
               ))}
             </div>

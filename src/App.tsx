@@ -43,17 +43,11 @@ const PAGE_ENTRIES: RailPage[] = [
   ...projectPages.map((page, index) => ({
     id: `projects-${index + 1}`,
     label: index === 0 ? "Projects" : "More Projects",
-    summary:
-      index === 0
-        ? `${page.projects.length} featured projects`
-        : `${page.projects.length} projects · ${page.additional?.length ?? 0} more`,
-    sections: [
-      ...page.projects.map((project) => ({
-        id: projectAnchor(project.name),
-        label: project.name,
-      })),
-      ...(page.additional ? [{ id: "additional-projects", label: "Additional Projects" }] : []),
-    ],
+    summary: `${page.projects.length} projects`,
+    sections: page.projects.map((project) => ({
+      id: projectAnchor(project.name),
+      label: project.name,
+    })),
   })),
 ];
 
