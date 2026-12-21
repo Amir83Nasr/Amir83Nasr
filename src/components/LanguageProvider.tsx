@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { LOCALES } from "../data/locales";
 import { SEO_BY_LANG } from "../data/seo";
+import { runLanguageFlip } from "../lib/languageFlip";
 import { LANGUAGE_STORAGE_KEY, getInitialLanguage, type Language } from "../lib/i18n";
 import { LanguageContext } from "./LanguageContext";
 
@@ -38,6 +39,7 @@ export function LanguageProvider({
     const root = document.documentElement;
     const seo = SEO_BY_LANG[lang];
     root.lang = lang;
+    root.dir = LOCALES[lang].dir;
     root.dataset.lang = lang;
     document.title = seo.title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", seo.description);
@@ -55,12 +57,12 @@ export function LanguageProvider({
   }, []);
 
   const toggleLanguage = useCallback(() => {
-    setLang((current) => {
-      const next = current === "en" ? "fa" : "en";
+    const next: Language = lang === "en" ? "fa" : "en";
+    void runLanguageFlip(next, () => {
       syncUrlForLanguage(next);
-      return next;
+      setLang(next);
     });
-  }, []);
+  }, [lang]);
 
   const api = useMemo(
     () => ({ lang, locale, setLanguage, toggleLanguage }),

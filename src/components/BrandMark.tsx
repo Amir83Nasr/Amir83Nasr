@@ -18,14 +18,24 @@ export function BrandMark() {
   const { formatNumber, profile, strings } = locale;
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const reducedMotionRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [spinCount, setSpinCount] = useState(0);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = media.matches;
+    const onChange = () => {
+      reducedMotionRef.current = media.matches;
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
 
   // The mark leans toward the pointer like a magnet held under the glass.
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const el = buttonRef.current;
-    if (!el || event.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || event.pointerType !== "mouse" || reducedMotionRef.current) return;
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = (event.clientX - rect.left) / rect.width - 0.5;
@@ -71,7 +81,10 @@ export function BrandMark() {
     lang === "fa" ? profile.nameLines.join(" ") : profile.nameLines.slice().reverse().join(" ");
 
   return (
-    <div ref={rootRef} className="fixed top-4 left-4 z-30 hidden min-[920px]:block print:hidden">
+    <div
+      ref={rootRef}
+      className="chrome-ui fixed top-4 left-4 z-30 hidden min-[920px]:block print:hidden"
+    >
       <button
         ref={buttonRef}
         type="button"

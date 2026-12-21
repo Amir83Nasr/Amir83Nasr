@@ -45,7 +45,7 @@ export function CardScaleSlider({ scale, onChange }: CardScaleSliderProps) {
       dir={locale.dir}
       aria-label={strings.slider.label}
       data-snapped={snappedDetent !== null || undefined}
-      className="page-zoom-group sel-ink fixed right-4 bottom-20 z-20 flex items-center gap-3 rounded-2xl bg-ink px-3.5 py-2.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 max-[919px]:hidden min-[920px]:bottom-4 print:hidden"
+      className="chrome-ui page-zoom-group sel-ink fixed right-4 bottom-20 z-20 flex items-center gap-3 rounded-2xl bg-ink px-3.5 py-2.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 max-[919px]:hidden min-[920px]:bottom-4 print:hidden"
     >
       <ZoomIcon className="size-[18px] shrink-0 opacity-80" />
       <span className="hidden text-xs font-semibold tracking-wide opacity-80 sm:inline">

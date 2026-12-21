@@ -3,6 +3,7 @@ import { projectAnchor } from "./data/resume";
 import { SEO_BY_LANG } from "./data/seo";
 import type { LocaleContent } from "./data/locales";
 import { copyText } from "./lib/clipboard";
+import { revealBoot } from "./lib/boot";
 import { CardScaleSlider } from "./components/CardScaleSlider";
 import { PAGE_SCALE_STORAGE_KEY, clampPageScale, getInitialPageScale } from "./lib/pageScale";
 import { CustomCursor } from "./components/CustomCursor";
@@ -134,8 +135,9 @@ export default function App() {
     activePageRef.current = activePage;
   }, [activePage]);
 
-  // Restore stored preferences after hydration so the server-rendered markup matches first.
-  useEffect(() => {
+  // Restore stored preferences after hydration so the server-rendered markup matches first,
+  // then re-apply them before paint so the boot cover lifts over an already-settled layout.
+  useLayoutEffect(() => {
     setViewMode(getInitialViewMode());
     setPageScale(getInitialPageScale());
   }, []);
@@ -459,6 +461,11 @@ export default function App() {
       document.title = baseTitle;
     };
   }, [locale.lang, strings.awayTitle]);
+
+  // Lift the intro cover once this commit (and the scroll-depth pass above) has settled.
+  useEffect(() => {
+    void revealBoot();
+  }, []);
 
   return (
     <>

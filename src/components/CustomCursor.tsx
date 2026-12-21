@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { useLanguage } from "./LanguageContext";
 
 type CursorMode = "default" | "page" | "interactive" | "slider" | "copy";
@@ -52,6 +52,7 @@ export function CustomCursor() {
     let pressed = false;
     let dragging = false;
     let visible = false;
+    let lastTarget: EventTarget | null = null;
 
     const applyVisibility = () => {
       container.style.opacity = visible ? "1" : "0";
@@ -73,13 +74,12 @@ export function CustomCursor() {
         lastY = targetY;
         gear.style.transform = `rotate(${rotation.toFixed(2)}deg)`;
       }
-      dot.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+      dot.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0)`;
     };
 
     // Write the position straight from the input event (capture phase, before the
     // page's own handlers) so the cursor never waits for another task or frame.
     const onPointerSample = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
       const x = event.clientX;
       const y = event.clientY;
       if (x === targetX && y === targetY) return;
@@ -99,6 +99,8 @@ export function CustomCursor() {
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       onPointerSample(event);
+      if (event.target === lastTarget) return;
+      lastTarget = event.target;
       const el = event.target instanceof Element ? event.target : null;
       const nextMode = resolveMode(event.target);
       // Dark icon panels (banners, tabs, the toolbar) sit inside the light paper
@@ -171,11 +173,7 @@ export function CustomCursor() {
       data-dragging="false"
       aria-hidden="true"
     >
-      <span
-        ref={dotRef}
-        className="custom-cursor__dot"
-        style={{ "--trail-index": 0 } as CSSProperties}
-      >
+      <span ref={dotRef} className="custom-cursor__dot">
         <span ref={gearRef} className="custom-cursor__gear">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="6.35" fill="none" stroke="currentColor" strokeWidth="4.1" />

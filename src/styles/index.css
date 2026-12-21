@@ -257,6 +257,16 @@ html[data-lang="fa"] .custom-cursor__copy {
   inherits: false;
   initial-value: 0deg;
 }
+@property --hover-lift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hover-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 @property --mark-x {
   syntax: "<length>";
   inherits: false;
@@ -414,10 +424,29 @@ html[data-lang="fa"] .custom-cursor__copy {
   will-change: transform;
 }
 
+/* Subtle cotton-paper grain overlay for an authentic printed-sheet feel.
+   Avoids mix-blend-mode so the 3D-tilting A4 sheet skips a full blend pass. */
+.page-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-repeat: repeat;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .page-card::before {
     animation: page-sheen 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     animation-delay: calc(var(--page-order, 0) * -1.7s);
+    animation-play-state: paused;
+  }
+
+  .page-card[data-in-view]::before {
+    animation-play-state: running;
   }
 }
 
@@ -436,25 +465,122 @@ html[data-lang="fa"] .custom-cursor__copy {
   /* Compose the hover lift with the scroll-depth transform (vars set in App) so
      hovering a receding page adds tilt instead of snapping it back to full size. */
   .page-card[data-hover] {
+    --hover-lift: -6px;
+    --hover-scale: 1.006;
     transform: perspective(2400px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
       rotateX(calc(var(--page-rx, 0deg) + var(--tilt-x, 0deg)))
       rotateY(calc(var(--page-ry, 0deg) + var(--tilt-y, 0deg)))
-      scale(calc(var(--page-scale, 1) * 1.006)) translateY(-6px);
+      scale(calc(var(--page-scale, 1) * var(--hover-scale, 1))) translateY(var(--hover-lift, 0px));
+    /* Ease tilt on entry and while tracking so entering at an edge never snaps,
+       matching the lift/scale ease. Base rule springs everything back on leave. */
+    transition:
+      --tilt-x 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      --tilt-y 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      --hover-lift 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      --hover-scale 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
 @media print {
   .page-card {
+    animation: none !important;
     transition: none !important;
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+    box-shadow: none !important;
   }
 
-  .page-card::before {
+  .page-card::before,
+  .page-card::after {
     display: none !important;
   }
 
   .page-card[data-hover] {
     transform: none !important;
     box-shadow: none !important;
+  }
+}
+
+/* ─── SPOTLIGHT BORDER ──────────────────────────────────────────── */
+
+/* Luminous border ring tracking the cursor across dark panels.
+   Uses a GPU-translated radial glow clipped behind an inner ink plate so the
+   browser never re-rasterizes a full-card gradient + mask-composite per frame. */
+.spotlight-ring {
+  position: absolute;
+  inset: -0.45mm;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 0.55mm;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+
+.spotlight-ring__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 112mm;
+  height: 112mm;
+  margin: -56mm 0 0 -56mm;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgb(142 194 255 / 0.95) 0%,
+    rgb(242 239 234 / 0.92) 38%,
+    transparent 74%
+  );
+  will-change: transform;
+}
+
+.spotlight-ring__inner {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .spotlight-ring {
+    display: none !important;
+  }
+}
+
+/* Softly dim sibling cards inside the same dark panel when one is active.
+   Driven by [data-focus-active]/[data-focused] (updated in useSpotlight) so
+   crossing the gap between cards cross-fades smoothly instead of flickering. */
+@media (hover: hover) {
+  .spotlight-group .spotlight-card {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spotlight-group[data-focus-active] .spotlight-card:not([data-focused]),
+  .spotlight-group:not([data-focus-active]):has(.spotlight-card:focus-visible)
+    .spotlight-card:not(:focus-visible) {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-group .spotlight-card {
+    transition: none;
+  }
+}
+
+@media print {
+  .spotlight-group[data-focus-active] .spotlight-card:not([data-focused]),
+  .spotlight-group:has(.spotlight-card:focus-visible) .spotlight-card:not(:focus-visible) {
+    opacity: 1 !important;
   }
 }
 
@@ -601,8 +727,20 @@ html[data-lang="fa"] .custom-cursor__copy {
   .page-card {
     opacity: var(--page-opacity, 1);
     transform: perspective(2400px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
-      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg)) scale(var(--page-scale, 1));
+      rotateX(calc(var(--page-rx, 0deg) + var(--tilt-x, 0deg)))
+      rotateY(calc(var(--page-ry, 0deg) + var(--tilt-y, 0deg)))
+      scale(calc(var(--page-scale, 1) * var(--hover-scale, 1))) translateY(var(--hover-lift, 0px));
     transform-origin: center center;
+    /* Ease only the hover inputs, not `transform`: the scroll-driven vars update
+       every frame and must not lag behind the scroll. The hover vars must be read
+       by this base rule too, otherwise dropping [data-hover] snaps them on leave. */
+    /* Weighted spring settle when leaving the card (active hover overrides with faster tracking). */
+    transition:
+      --tilt-x 0.56s cubic-bezier(0.34, 1.56, 0.64, 1),
+      --tilt-y 0.56s cubic-bezier(0.34, 1.56, 0.64, 1),
+      --hover-lift 0.52s cubic-bezier(0.34, 1.45, 0.64, 1),
+      --hover-scale 0.52s cubic-bezier(0.34, 1.45, 0.64, 1),
+      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -890,21 +1028,17 @@ html[data-lang="fa"] .custom-cursor__copy {
   opacity: 0;
 }
 
-/* Soft rounded ribbon of dots that chases the pointer and fades out behind it. */
 .custom-cursor__dot {
   position: fixed;
   top: 0;
   left: 0;
-  width: calc(28px - var(--trail-index) * 2.2px);
-  height: calc(28px - var(--trail-index) * 2.2px);
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
   color: #ffffff;
   pointer-events: none;
-  opacity: calc(0.42 - var(--trail-index) * 0.062);
-  will-change: transform;
-}
-
-.custom-cursor__dot:first-of-type {
   opacity: 1;
+  will-change: transform;
 }
 
 /* Every cursor dot is a gear that rolls with its own movement (rotated inline in JS). */
@@ -1045,6 +1179,442 @@ html[data-lang="fa"] .custom-cursor__copy {
 @media print {
   .custom-cursor {
     display: none !important;
+  }
+}
+
+/* ─── BOOT 3D FLIP-IN & LANGUAGE FLIP ───────────────────────────── */
+
+/*
+ * Both initial page load (#boot) and language switching share one signature 3D
+ * paper-flip motion: the centered brand tile turns edge-on to ±90deg, then the
+ * real A4 resume sheet unfolds cleanly from the opposite side to face the reader.
+ */
+html:not([data-boot="flip-in"]):not([data-boot="revealed"]) #root {
+  opacity: 0;
+  pointer-events: none;
+  animation: boot-root-failsafe 0.4s ease 4.5s forwards;
+}
+
+html[data-boot="flip-in"] #root {
+  opacity: 1;
+  pointer-events: none;
+}
+
+html[data-boot="revealed"] #root {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+
+#boot:not(.is-flipping) {
+  animation: boot-failsafe 0.4s ease 4.5s forwards;
+}
+
+.boot__core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.92);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+#boot:not(.is-flipping) .boot__core {
+  animation: boot-core-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.boot__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: clamp(5.5rem, 15vw, 7.5rem);
+  height: clamp(5.5rem, 15vw, 7.5rem);
+  border-radius: clamp(1.55rem, 4vw, 2.15rem);
+  background: var(--color-ink);
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 0.5),
+    0 6px 18px rgb(0 0 0 / 0.3),
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.09);
+}
+
+/* Subtle dark turn-shading overlay matching .page-card::after. */
+.boot__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.32) 0%,
+    rgb(0 0 0 / 0.06) 50%,
+    rgb(0 0 0 / 0.28) 100%
+  );
+}
+
+.boot__tile img {
+  display: block;
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#boot:not(.is-flipping) .boot__tile img {
+  animation: boot-mark-breath 2.6s ease-in-out 0.7s infinite;
+}
+
+@keyframes boot-core-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes boot-tile-flip-out-ltr {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) scale(1);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-90deg) scale(0.9);
+  }
+}
+
+@keyframes boot-tile-flip-out-rtl {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) scale(1);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(90deg) scale(0.9);
+  }
+}
+
+@keyframes boot-mark-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes boot-chrome-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes boot-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes boot-root-failsafe {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/*
+ * Language switch (EN ↔ FA) & boot unfold: the A4 resume sheets flip in 3D like a
+ * double-sided printed page with a subtle turn-shading layer (::after).
+ */
+.page-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.26) 0%,
+    rgb(0 0 0 / 0.06) 50%,
+    rgb(0 0 0 / 0.22) 100%
+  );
+}
+
+html[data-flip-dir="to-en"] .page-card::after,
+html[data-boot-dir="rtl"] .page-card::after {
+  background: linear-gradient(
+    270deg,
+    rgb(0 0 0 / 0.26) 0%,
+    rgb(0 0 0 / 0.06) 50%,
+    rgb(0 0 0 / 0.22) 100%
+  );
+}
+
+@keyframes lang-flip-shade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lang-flip-shade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lang-flip-out-to-fa {
+  0% {
+    opacity: var(--page-opacity, 1);
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg)) scale(var(--page-scale, 1));
+  }
+  88% {
+    opacity: var(--page-opacity, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(calc(var(--page-ry, 0deg) - 90deg))
+      scale(calc(var(--page-scale, 1) * 0.92));
+  }
+}
+
+@keyframes lang-flip-in-to-fa {
+  0% {
+    opacity: 0;
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(calc(var(--page-ry, 0deg) + 90deg))
+      scale(calc(var(--page-scale, 1) * 0.92));
+  }
+  12% {
+    opacity: var(--page-opacity, 1);
+  }
+  100% {
+    opacity: var(--page-opacity, 1);
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg)) scale(var(--page-scale, 1));
+  }
+}
+
+@keyframes lang-flip-out-to-en {
+  0% {
+    opacity: var(--page-opacity, 1);
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg)) scale(var(--page-scale, 1));
+  }
+  88% {
+    opacity: var(--page-opacity, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(calc(var(--page-ry, 0deg) + 90deg))
+      scale(calc(var(--page-scale, 1) * 0.92));
+  }
+}
+
+@keyframes lang-flip-in-to-en {
+  0% {
+    opacity: 0;
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(calc(var(--page-ry, 0deg) - 90deg))
+      scale(calc(var(--page-scale, 1) * 0.92));
+  }
+  12% {
+    opacity: var(--page-opacity, 1);
+  }
+  100% {
+    opacity: var(--page-opacity, 1);
+    transform: perspective(1800px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
+      rotateX(var(--page-rx, 0deg)) rotateY(var(--page-ry, 0deg)) scale(var(--page-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Phase 1: brand tile turns edge-on to ±90deg. */
+  #boot.is-flipping {
+    pointer-events: none;
+  }
+
+  #boot.is-flipping .boot__tile img {
+    animation: none;
+  }
+
+  html[data-boot-dir="ltr"] #boot.is-flipping .boot__core {
+    animation: boot-tile-flip-out-ltr 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+  }
+
+  html[data-boot-dir="rtl"] #boot.is-flipping .boot__core {
+    animation: boot-tile-flip-out-rtl 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+  }
+
+  #boot.is-flipping .boot__tile::after {
+    animation: lang-flip-shade-in 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+  }
+
+  /* Phase 2: A4 resume sheet unfolds straight out of ±90deg in place of the tile. */
+  html[data-scroll-axis="vertical"][data-boot="flip-in"] main,
+  html[data-scroll-axis="vertical"][data-lang-flip] main {
+    overflow-x: clip;
+  }
+
+  html[data-boot="flip-in"] .page-card,
+  html[data-lang-flip] .page-card {
+    pointer-events: none;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+
+  html[data-boot="flip-in"] .page-card::before,
+  html[data-lang-flip] .page-card::before {
+    animation-play-state: paused;
+  }
+
+  html[data-boot="flip-in"][data-boot-dir="ltr"] .page-card {
+    animation: lang-flip-in-to-fa 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 45ms);
+  }
+
+  html[data-boot="flip-in"][data-boot-dir="rtl"] .page-card {
+    animation: lang-flip-in-to-en 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 45ms);
+  }
+
+  html[data-boot="flip-in"] .page-card::after {
+    animation: lang-flip-shade-out 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 45ms);
+  }
+
+  html[data-boot="flip-in"] .chrome-ui {
+    animation: boot-chrome-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+  }
+
+  /* Language switch flip (EN ↔ FA). */
+  html[data-lang-flip="out"] .page-card::after {
+    animation: lang-flip-shade-in 0.38s cubic-bezier(0.5, 0, 0.85, 0.35) both;
+  }
+
+  html[data-lang-flip="in"] .page-card::after {
+    animation: lang-flip-shade-out 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
+  }
+
+  html[data-lang-flip="out"][data-flip-dir="to-fa"] .page-card {
+    animation: lang-flip-out-to-fa 0.38s cubic-bezier(0.5, 0, 0.85, 0.35) both;
+  }
+
+  html[data-lang-flip="in"][data-flip-dir="to-fa"] .page-card {
+    animation: lang-flip-in-to-fa 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
+  }
+
+  html[data-lang-flip="out"][data-flip-dir="to-en"] .page-card {
+    animation: lang-flip-out-to-en 0.38s cubic-bezier(0.5, 0, 0.85, 0.35) both;
+  }
+
+  html[data-lang-flip="in"][data-flip-dir="to-en"] .page-card {
+    animation: lang-flip-in-to-en 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
+  }
+
+  /* Gently dim side rails/chrome while sheets flip so locale labels never hard-snap. */
+  html[data-lang-flip="out"] .chrome-ui {
+    opacity: 0.35;
+    transition: opacity 280ms ease;
+  }
+
+  html[data-lang-flip="in"] .chrome-ui {
+    opacity: 1;
+    transition: opacity 420ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .boot__core {
+    opacity: 1;
+    transform: none;
+  }
+
+  #boot,
+  #boot:not(.is-flipping),
+  .boot__core,
+  .boot__tile::after,
+  .boot__tile img,
+  html[data-boot="flip-in"] .page-card,
+  html[data-boot="flip-in"] .page-card::after,
+  html[data-boot="flip-in"] .chrome-ui,
+  html[data-lang-flip] .page-card,
+  html[data-lang-flip] .page-card::after {
+    animation: none !important;
+  }
+
+  #boot.is-flipping {
+    display: none;
+  }
+}
+
+@media print {
+  #boot {
+    display: none !important;
+  }
+
+  #root {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    animation: none !important;
+  }
+
+  .page-card::after {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background-image: none !important;
   }
 }
 

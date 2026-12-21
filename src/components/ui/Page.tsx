@@ -25,13 +25,50 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
   const frameRef = useRef(0);
   const pointRef = useRef({ x: 0, y: 0 });
   const rectRef = useRef<DOMRect | null>(null);
+  const reducedMotionRef = useRef(false);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = media.matches;
+    const onMotionChange = () => {
+      reducedMotionRef.current = media.matches;
+    };
+    media.addEventListener("change", onMotionChange);
+
+    const el = articleRef.current;
+    let observer: IntersectionObserver | undefined;
+    if (el && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              el.setAttribute("data-in-view", "");
+            } else {
+              el.removeAttribute("data-in-view");
+            }
+          }
+        },
+        { rootMargin: "120px" },
+      );
+      observer.observe(el);
+    } else if (el) {
+      el.setAttribute("data-in-view", "");
+    }
+
+    const invalidateRect = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener("scroll", invalidateRect, { passive: true, capture: true });
+    window.addEventListener("resize", invalidateRect, { passive: true });
+
+    return () => {
+      media.removeEventListener("change", onMotionChange);
+      observer?.disconnect();
+      window.removeEventListener("scroll", invalidateRect, { capture: true });
+      window.removeEventListener("resize", invalidateRect);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   // Drive the tilt from pointer position without re-rendering.
   const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
@@ -44,7 +81,7 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotionRef.current) return;
     pointRef.current.x = event.clientX;
     pointRef.current.y = event.clientY;
     // Batch to one style write per frame so pointer tracking stays cheap.
@@ -54,6 +91,7 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
       const el = articleRef.current;
       if (!el) return;
       const rect = rectRef.current ?? el.getBoundingClientRect();
+      rectRef.current = rect;
       if (!rect.width || !rect.height) return;
       const x = (pointRef.current.x - rect.left) / rect.width;
       const y = (pointRef.current.y - rect.top) / rect.height;

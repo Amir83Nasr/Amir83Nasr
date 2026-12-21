@@ -48,6 +48,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
     const ring = ringRef.current;
     if (!ring) return;
 
+    const isLastPage = activeId === pages[pages.length - 1]?.id;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -55,7 +56,20 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       if (!page) return;
       const rect = page.getBoundingClientRect();
       if (!rect.height) return;
-      const progress = Math.min(1, Math.max(0, (window.innerHeight / 2 - rect.top) / rect.height));
+      const startTop = window.innerHeight / 2;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const remaining = Math.max(0, maxScroll - window.scrollY);
+      const naturalEndTop = startTop - rect.height;
+      // On the last page the document can stop scrolling before the sheet's bottom
+      // reaches mid-viewport, so clamp the ring's target to the bottom-most position.
+      const endTop = isLastPage ? Math.max(naturalEndTop, rect.top - remaining) : naturalEndTop;
+      const span = startTop - endTop;
+      const progress =
+        isLastPage && remaining <= 2
+          ? 1
+          : span > 0
+            ? Math.min(1, Math.max(0, (startTop - rect.top) / span))
+            : 1;
       ring.style.strokeDashoffset = String(100 - progress * 100);
     };
 
@@ -63,15 +77,20 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    const resizeObserver =
+      typeof ResizeObserver === "function" ? new ResizeObserver(onScroll) : undefined;
+    resizeObserver?.observe(document.body);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [activeId]);
+  }, [activeId, pages]);
 
   // Highlight the last sub-section whose heading has crossed the reading line.
   useEffect(() => {
@@ -81,13 +100,29 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
     let frame = 0;
     const update = () => {
       frame = 0;
-      const readingLine = window.innerHeight * 0.32 + 10;
+      const baseLine = window.innerHeight * 0.32 + 10;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const remaining = Math.max(0, maxScroll - window.scrollY);
+      const elements = sections
+        .map((section) => ({ id: section.id, element: document.getElementById(section.id) }))
+        .filter((entry): entry is { id: string; element: HTMLElement } => entry.element !== null);
+      const lastElement = elements[elements.length - 1]?.element;
+      let readingLine = baseLine;
+      if (lastElement) {
+        const lastTopAtBottom = lastElement.getBoundingClientRect().top - remaining;
+        const deficit = lastTopAtBottom - baseLine;
+        // On tall viewports or smaller zoom levels the last section can never reach
+        // baseLine, so sweep the reading line down to the bottom over that final gap.
+        if (deficit > 0 && remaining <= deficit) {
+          const target = Math.max(window.innerHeight, lastTopAtBottom + 1);
+          const t = remaining <= 2 ? 1 : 1 - remaining / deficit;
+          readingLine = baseLine + (target - baseLine) * t;
+        }
+      }
       let bestId: string | null = null;
-      for (const section of sections) {
-        const element = document.getElementById(section.id);
-        if (!element) continue;
-        if (!bestId) bestId = section.id;
-        if (element.getBoundingClientRect().top <= readingLine) bestId = section.id;
+      for (const { id, element } of elements) {
+        if (!bestId) bestId = id;
+        if (element.getBoundingClientRect().top <= readingLine) bestId = id;
       }
       setActiveSection((current) => (current === bestId ? current : bestId));
     };
@@ -96,10 +131,15 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    const resizeObserver =
+      typeof ResizeObserver === "function" ? new ResizeObserver(onScroll) : undefined;
+    resizeObserver?.observe(document.body);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
@@ -162,7 +202,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
             setHoveredIndex(null);
           }
         }}
-        className="sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 min-[1160px]:flex print:hidden"
+        className="chrome-ui sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 min-[1160px]:flex print:hidden"
       >
         <div
           dir="ltr"
@@ -335,7 +375,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       <div
         ref={compactRef}
         dir={locale.dir}
-        className="fixed top-1/2 left-0.5 z-20 -translate-y-1/2 max-[919px]:hidden min-[1160px]:hidden print:hidden"
+        className="chrome-ui fixed top-1/2 left-0.5 z-20 -translate-y-1/2 max-[919px]:hidden min-[1160px]:hidden print:hidden"
       >
         <div className="relative">
           <button

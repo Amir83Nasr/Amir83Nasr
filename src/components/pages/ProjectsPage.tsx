@@ -1,4 +1,5 @@
 import { projectAnchor, type ProjectPage } from "../../data/resume";
+import { useSpotlight } from "../../lib/spotlight";
 import { useLanguage } from "../LanguageContext";
 import { OutlineCard } from "../ui/OutlineCard";
 import { Page } from "../ui/Page";
@@ -9,7 +10,7 @@ interface ProjectsPageProps {
   order?: number;
 }
 
-const PANEL = "rounded-[3.8mm] bg-ink sel-ink p-[3.5mm] text-on-ink";
+const PANEL = "spotlight-group rounded-[3.8mm] bg-ink sel-ink p-[3.5mm] text-on-ink";
 const LIST = "flex flex-col gap-[2.5mm]";
 const TITLE = "fa-heading text-project-title leading-[1.05] tracking-[0.01em]";
 const STACK = "mt-[2.6mm] text-card-meta leading-[1.35]";
@@ -17,6 +18,7 @@ const STACK = "mt-[2.6mm] text-card-meta leading-[1.35]";
 export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
   const { locale } = useLanguage();
   const { profile, strings } = locale;
+  const spotlight = useSpotlight<HTMLDivElement>();
 
   return (
     <Page
@@ -36,7 +38,12 @@ export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
       }
       wide
     >
-      <div className={PANEL}>
+      <div
+        ref={spotlight.ref}
+        onPointerMove={spotlight.onPointerMove}
+        onPointerLeave={spotlight.onPointerLeave}
+        className={PANEL}
+      >
         <div className={LIST}>
           {page.projects.map((project) => (
             <OutlineCard
