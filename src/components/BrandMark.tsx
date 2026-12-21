@@ -172,24 +172,20 @@ export function BrandMark() {
             <CopyIcon />
           </button>
 
-          <button
-            type="button"
-            className={ROW}
-            onClick={() => void handleCopy(profile.handle, strings.brand.handle)}
-          >
+          <a className={ROW} href={profile.telegramUrl} target="_blank" rel="noreferrer">
             <span className={ROW_ICON}>
-              <AtIcon />
+              <TelegramIcon />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] leading-none text-on-ink/55">
-                {strings.brand.handle}
+                {strings.brand.telegram}
               </span>
               <span dir="ltr" className="mt-1 block text-sm leading-none font-semibold">
                 {profile.handle}
               </span>
             </span>
-            <CopyIcon />
-          </button>
+            <ArrowIcon />
+          </a>
 
           <a className={ROW} href={profile.githubUrl} target="_blank" rel="noreferrer">
             <span className={ROW_ICON}>
@@ -246,20 +242,10 @@ function PhoneIcon() {
   );
 }
 
-function AtIcon() {
+function TelegramIcon() {
   return (
-    <svg
-      className="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+    <svg className="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21.9 4.3c.2-1-.6-1.6-1.5-1.3L2.6 10c-1 .4-.9 1.4-.1 1.7l4.6 1.4 10.6-6.7c.5-.3 1-.1.6.2l-8.6 7.8-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8L21.9 4.3Z" />
     </svg>
   );
 }

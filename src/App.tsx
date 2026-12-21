@@ -255,11 +255,38 @@ export default function App() {
     const main = mainRef.current;
     const scroller = horizontal ? main : window;
     if (!scroller || !main) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Set the gear turn directly on the gears: setting it on the root would make
-    // the inherited custom property invalidate styles across the whole document
-    // on every scroll frame.
-    const gears = document.querySelectorAll<SVGElement>(".gear-spin, .gear-spin-reverse");
+    const reduceMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileMedia = window.matchMedia(MOBILE_QUERY);
+
+    // Cache page elements and gears once per mode/locale instead of querying the
+    // DOM on every scroll frame.
+    const pageEls = pageEntries
+      .map((entry) => ({
+        id: entry.id,
+        el: document.getElementById(entry.id),
+      }))
+      .filter((item): item is { id: string; el: HTMLElement } => item.el !== null);
+    const gearEntries = Array.from(
+      document.querySelectorAll<SVGElement>(".gear-spin, .gear-spin-reverse"),
+    ).map((gear) => ({
+      gear,
+      page: gear.closest<HTMLElement>("article[data-page]"),
+    }));
+    const lastPageStyles = new WeakMap<HTMLElement, string>();
+    let lastRot = "";
+
+    const clearDepthVars = () => {
+      for (const { el } of pageEls) {
+        if (lastPageStyles.get(el) === "flat") continue;
+        el.style.removeProperty("--page-tx");
+        el.style.removeProperty("--page-ty");
+        el.style.removeProperty("--page-rx");
+        el.style.removeProperty("--page-ry");
+        el.style.removeProperty("--page-scale");
+        el.style.removeProperty("--page-opacity");
+        lastPageStyles.set(el, "flat");
+      }
+    };
 
     let frame = 0;
     const update = () => {
@@ -267,14 +294,17 @@ export default function App() {
       const centerX = window.innerWidth / 2;
       const centerY = window.innerHeight / 2;
       const viewCenter = horizontal ? centerX : centerY;
+      const useDepthEffect = !reduceMotionMedia.matches && (horizontal || !mobileMedia.matches);
 
       const pages: { id: string; el: HTMLElement; center: number }[] = [];
-      for (const entry of pageEntries) {
-        const el = document.getElementById(entry.id);
-        if (!el) continue;
+      for (const { id, el } of pageEls) {
         const rect = el.getBoundingClientRect();
         const center = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
-        pages.push({ id: entry.id, el, center });
+        pages.push({ id, el, center });
+      }
+
+      if (!useDepthEffect) {
+        clearDepthVars();
       }
 
       // Size the falloff from the real page pitch so a neighboring sheet starts
@@ -297,30 +327,30 @@ export default function App() {
         }
 
         // Pages away from the viewport center recede like sheets in a stack / coverflow.
-        if (!reduceMotion) {
+        // Disabled on mobile vertical scroll so phones keep flat, compositor-native frames.
+        if (useDepthEffect) {
           const t = Math.max(-1, Math.min(1, (center - viewCenter) / halfSpan));
           // Smoothstep: zero slope at center and at the far edge, so sheets ease
           // in and out of focus instead of snapping or kinking as they scroll by.
           const abs = Math.abs(t);
           const smooth = abs * abs * (3 - 2 * abs);
           const signed = Math.sign(t) * smooth;
-          // No translate here on purpose: getBoundingClientRect reads the transformed
-          // box, so a scroll-driven translate would feed back into `center` and make
-          // the scale falloff jitter. Scale and rotation about the center keep it fixed.
-          if (horizontal) {
+          const rx = horizontal ? "0deg" : `${(-signed * 7).toFixed(2)}deg`;
+          const ry = horizontal ? `${(signed * 11).toFixed(2)}deg` : "0deg";
+          const scale = (1 - smooth * 0.16).toFixed(3);
+          const opacity = (1 - smooth * 0.58).toFixed(3);
+          const key = `${rx}|${ry}|${scale}|${opacity}`;
+          if (lastPageStyles.get(el) !== key) {
+            // No translate here on purpose: getBoundingClientRect reads the transformed
+            // box, so a scroll-driven translate would feed back into `center` and make
+            // the scale falloff jitter. Scale and rotation about the center keep it fixed.
             el.style.setProperty("--page-tx", "0px");
             el.style.setProperty("--page-ty", "0px");
-            el.style.setProperty("--page-ry", `${(signed * 11).toFixed(2)}deg`);
-            el.style.setProperty("--page-rx", "0deg");
-            el.style.setProperty("--page-scale", (1 - smooth * 0.16).toFixed(3));
-            el.style.setProperty("--page-opacity", (1 - smooth * 0.58).toFixed(3));
-          } else {
-            el.style.setProperty("--page-tx", "0px");
-            el.style.setProperty("--page-ty", "0px");
-            el.style.setProperty("--page-rx", `${(-signed * 7).toFixed(2)}deg`);
-            el.style.setProperty("--page-ry", "0deg");
-            el.style.setProperty("--page-scale", (1 - smooth * 0.16).toFixed(3));
-            el.style.setProperty("--page-opacity", (1 - smooth * 0.58).toFixed(3));
+            el.style.setProperty("--page-rx", rx);
+            el.style.setProperty("--page-ry", ry);
+            el.style.setProperty("--page-scale", scale);
+            el.style.setProperty("--page-opacity", opacity);
+            lastPageStyles.set(el, key);
           }
         }
       }
@@ -328,9 +358,19 @@ export default function App() {
 
       const traveled = horizontal ? Math.abs(main.scrollLeft) : Math.max(0, window.scrollY);
 
-      // Banner gears turn with the scroll distance (right gear counter-rotates in CSS).
-      const rot = `${(traveled * 0.22).toFixed(1)}deg`;
-      gears.forEach((gear) => gear.style.setProperty("--scroll-rot", rot));
+      // Rotate only gears belonging to pages near/in the viewport to avoid
+      // invalidating styles on all 18 SVG gears on every scroll frame.
+      if (!reduceMotionMedia.matches) {
+        const rot = `${(traveled * 0.22).toFixed(1)}deg`;
+        if (rot !== lastRot) {
+          lastRot = rot;
+          for (const { gear, page } of gearEntries) {
+            if (!page || page.hasAttribute("data-in-view")) {
+              gear.style.setProperty("--scroll-rot", rot);
+            }
+          }
+        }
+      }
 
       if (!hasScrolledRef.current && traveled > 40) {
         hasScrolledRef.current = true;
@@ -345,9 +385,13 @@ export default function App() {
     update();
     scroller.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    mobileMedia.addEventListener("change", onScroll);
+    reduceMotionMedia.addEventListener("change", onScroll);
     return () => {
       scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      mobileMedia.removeEventListener("change", onScroll);
+      reduceMotionMedia.removeEventListener("change", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [horizontal, mainRef, pageEntries, pageScale]);

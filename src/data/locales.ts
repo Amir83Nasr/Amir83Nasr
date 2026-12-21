@@ -39,6 +39,8 @@ export interface ResumeStrings {
     horizontalView: string;
     githubLabel: string;
     githubShort: string;
+    telegramLabel: string;
+    telegramShort: string;
     shareLabel: string;
     shareShort: string;
     downloadLabel: string;
@@ -58,7 +60,7 @@ export interface ResumeStrings {
     dialogLabel: string;
     email: string;
     phone: string;
-    handle: string;
+    telegram: string;
     github: string;
   };
   rail: {
@@ -149,6 +151,8 @@ const enContent: LocaleContent = {
       horizontalView: "Horizontal View",
       githubLabel: "GitHub profile",
       githubShort: "GitHub",
+      telegramLabel: "Message on Telegram",
+      telegramShort: "Telegram",
       shareLabel: "Share this resume",
       shareShort: "Share",
       downloadLabel: "Download PDF",
@@ -168,7 +172,7 @@ const enContent: LocaleContent = {
       dialogLabel: "Contact details",
       email: "Email",
       phone: "Phone",
-      handle: "GitHub & Telegram",
+      telegram: "Telegram",
       github: "GitHub",
     },
     rail: {
@@ -497,6 +501,8 @@ const faContent: LocaleContent = {
       horizontalView: "نمای افقی",
       githubLabel: "پروفایل گیت‌هاب",
       githubShort: "گیت‌هاب",
+      telegramLabel: "پیام در تلگرام",
+      telegramShort: "تلگرام",
       shareLabel: "اشتراک‌گذاری رزومه",
       shareShort: "اشتراک",
       downloadLabel: "دانلود PDF",
@@ -516,7 +522,7 @@ const faContent: LocaleContent = {
       dialogLabel: "اطلاعات تماس",
       email: "ایمیل",
       phone: "شماره تماس",
-      handle: "گیت‌هاب و تلگرام",
+      telegram: "تلگرام",
       github: "گیت‌هاب",
     },
     rail: {

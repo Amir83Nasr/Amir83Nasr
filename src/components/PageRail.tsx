@@ -43,8 +43,19 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
   const compactRef = useRef<HTMLDivElement>(null);
   const compactButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Fill the active page's ring as the reader moves through that page.
+  // Track whether the desktop side rail is visible so mobile skips hidden scroll work.
+  const [desktop, setDesktop] = useState(false);
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 920px)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  // Fill the active page's ring as the reader moves through that page (desktop only).
+  useEffect(() => {
+    if (!desktop) return;
     const ring = ringRef.current;
     if (!ring) return;
 
@@ -90,10 +101,11 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [activeId, pages]);
+  }, [activeId, desktop, pages]);
 
-  // Highlight the last sub-section whose heading has crossed the reading line.
+  // Highlight the last sub-section whose heading has crossed the reading line (desktop only).
   useEffect(() => {
+    if (!desktop) return;
     const sections = activePage?.sections;
     if (!sections?.length) return;
 
@@ -144,7 +156,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [activePage]);
+  }, [activePage, desktop]);
 
   // Close the compact page list on outside press or Escape.
   useEffect(() => {

@@ -55,14 +55,26 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
       el.setAttribute("data-in-view", "");
     }
 
+    const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
     const invalidateRect = () => {
       rectRef.current = null;
     };
-    window.addEventListener("scroll", invalidateRect, { passive: true, capture: true });
-    window.addEventListener("resize", invalidateRect, { passive: true });
+    const bindHoverListeners = () => {
+      if (hoverMedia.matches) {
+        window.addEventListener("scroll", invalidateRect, { passive: true, capture: true });
+        window.addEventListener("resize", invalidateRect, { passive: true });
+      } else {
+        window.removeEventListener("scroll", invalidateRect, { capture: true });
+        window.removeEventListener("resize", invalidateRect);
+        rectRef.current = null;
+      }
+    };
+    bindHoverListeners();
+    hoverMedia.addEventListener("change", bindHoverListeners);
 
     return () => {
       media.removeEventListener("change", onMotionChange);
+      hoverMedia.removeEventListener("change", bindHoverListeners);
       observer?.disconnect();
       window.removeEventListener("scroll", invalidateRect, { capture: true });
       window.removeEventListener("resize", invalidateRect);

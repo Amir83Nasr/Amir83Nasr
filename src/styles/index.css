@@ -4,14 +4,6 @@
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-
-@font-face {
-  font-family: "IRANYekanX";
   src: url("../assets/fonts/IRANYekanX-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
@@ -406,6 +398,10 @@ html[data-lang="fa"] .custom-cursor__copy {
 
 /* ─── PAGE HOVER LIFT ───────────────────────────────────────────── */
 
+.page-card {
+  contain: layout style;
+}
+
 .page-card[data-hover] {
   box-shadow:
     0 26px 70px rgb(0 0 0 / 0.52),
@@ -415,42 +411,29 @@ html[data-lang="fa"] .custom-cursor__copy {
      frame and would lag behind the scroll while the pointer rests on a page. */
 }
 
-/* Diagonal glossy sheen sweeping corner-to-corner on a slow loop. */
-.page-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    transparent 20%,
-    rgb(255 255 255 / 0.1) 35%,
-    rgb(255 255 255 / 0.34) 46.25%,
-    rgb(255 255 255 / 0.62) 50%,
-    rgb(255 255 255 / 0.34) 53.75%,
-    rgb(255 255 255 / 0.1) 65%,
-    transparent 80%
-  );
-  transform: translate3d(-250%, -250%, 0);
-  will-change: transform;
+/* Diagonal glossy sheen sweeping corner-to-corner on a slow loop (desktop only). */
+@media screen and (min-width: 920px) {
+  .page-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.1) 35%,
+      rgb(255 255 255 / 0.34) 46.25%,
+      rgb(255 255 255 / 0.62) 50%,
+      rgb(255 255 255 / 0.34) 53.75%,
+      rgb(255 255 255 / 0.1) 65%,
+      transparent 80%
+    );
+    transform: translate3d(-250%, -250%, 0);
+  }
 }
 
-/* Subtle cotton-paper grain overlay for an authentic printed-sheet feel.
-   Avoids mix-blend-mode so the 3D-tilting A4 sheet skips a full blend pass. */
-.page-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 19;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  background-repeat: repeat;
-}
-
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (min-width: 920px) and (prefers-reduced-motion: no-preference) {
   .page-card::before {
     animation: page-sheen 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     animation-delay: calc(var(--page-order, 0) * -1.7s);
@@ -459,6 +442,7 @@ html[data-lang="fa"] .custom-cursor__copy {
 
   .page-card[data-in-view]::before {
     animation-play-state: running;
+    will-change: transform;
   }
 }
 
@@ -473,7 +457,7 @@ html[data-lang="fa"] .custom-cursor__copy {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* Compose the hover lift with the scroll-depth transform (vars set in App) so
      hovering a receding page adds tilt instead of snapping it back to full size. */
   .page-card[data-hover] {
@@ -734,8 +718,9 @@ html[data-lang="fa"] .custom-cursor__copy {
   }
 }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  /* Pages recede as they move away from the viewport center (vars set per frame in App). */
+@media screen and (min-width: 920px) and (prefers-reduced-motion: no-preference) {
+  /* Pages recede as they move away from the viewport center (vars set per frame in App).
+     Desktop-only: keeps mobile vertical touch scrolling flat and compositor-native. */
   .page-card {
     opacity: var(--page-opacity, 1);
     transform: perspective(2400px) translate3d(var(--page-tx, 0px), var(--page-ty, 0px), 0)
@@ -1244,7 +1229,7 @@ html[data-boot="revealed"] #root {
 }
 
 #boot:not(.is-flipping) .boot__core {
-  animation: boot-core-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: boot-core-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .boot__tile {
@@ -1495,15 +1480,15 @@ html[data-boot-dir="rtl"] .page-card::after {
   }
 
   html[data-boot-dir="ltr"] #boot.is-flipping .boot__core {
-    animation: boot-tile-flip-out-ltr 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+    animation: boot-tile-flip-out-ltr 0.24s cubic-bezier(0.55, 0, 0.85, 0.4) both;
   }
 
   html[data-boot-dir="rtl"] #boot.is-flipping .boot__core {
-    animation: boot-tile-flip-out-rtl 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+    animation: boot-tile-flip-out-rtl 0.24s cubic-bezier(0.55, 0, 0.85, 0.4) both;
   }
 
   #boot.is-flipping .boot__tile::after {
-    animation: lang-flip-shade-in 0.4s cubic-bezier(0.55, 0, 0.85, 0.4) both;
+    animation: lang-flip-shade-in 0.24s cubic-bezier(0.55, 0, 0.85, 0.4) both;
   }
 
   /* Phase 2: A4 resume sheet unfolds straight out of ±90deg in place of the tile. */
@@ -1525,22 +1510,22 @@ html[data-boot-dir="rtl"] .page-card::after {
   }
 
   html[data-boot="flip-in"][data-boot-dir="ltr"] .page-card {
-    animation: lang-flip-in-to-fa 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--page-order, 0) * 45ms);
+    animation: lang-flip-in-to-fa 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
   }
 
   html[data-boot="flip-in"][data-boot-dir="rtl"] .page-card {
-    animation: lang-flip-in-to-en 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--page-order, 0) * 45ms);
+    animation: lang-flip-in-to-en 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
   }
 
   html[data-boot="flip-in"] .page-card::after {
-    animation: lang-flip-shade-out 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--page-order, 0) * 45ms);
+    animation: lang-flip-shade-out 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--page-order, 0) * 30ms);
   }
 
   html[data-boot="flip-in"] .chrome-ui {
-    animation: boot-chrome-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+    animation: boot-chrome-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
   }
 
   /* Language switch flip (EN ↔ FA). */

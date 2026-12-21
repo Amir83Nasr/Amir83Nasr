@@ -66,52 +66,26 @@ function renderHeadTags(meta, locale) {
   ].join("\n    ");
 }
 
-const IRANYEKAN_WEIGHTS = {
-  Regular: 400,
-  Medium: 500,
-  DemiBold: 600,
-  Bold: 700,
-  ExtraBold: 800,
-  Black: 900,
-};
+// Font files are emitted by Vite with content hashes; preload only the fonts the
+// active locale actually renders with so text paints in its final typeface on the
+// first frame while keeping HTML small and letting the CDN cache fonts immutably.
+const FA_PRELOAD_WEIGHTS = ["Medium", "DemiBold", "Bold", "ExtraBold", "Black"];
 
-// Font files are emitted by Vite with content hashes; preload the ones the locale
-// renders with so text paints in its final typeface on the first frame.
-// Persian inlines its fonts instead (see renderInlineFonts).
 function renderFontPreloads(lang, assetNames) {
-  if (lang === "fa") return "";
-  const fonts = assetNames
-    .filter((name) => name.startsWith("Jaro-latin-") && name.endsWith(".woff2"))
-    .sort();
+  const fonts =
+    lang === "fa"
+      ? assetNames.filter((name) => {
+          const match = /^IRANYekanX-([A-Za-z]+)-.+\.woff2$/.exec(name);
+          return match !== null && FA_PRELOAD_WEIGHTS.includes(match[1]);
+        })
+      : assetNames.filter((name) => name.startsWith("Jaro-latin-") && name.endsWith(".woff2"));
+  fonts.sort();
   return fonts
     .map(
       (name) =>
         `<link rel="preload" href="/assets/${escapeHtml(name)}" as="font" type="font/woff2" crossorigin />`,
     )
     .join("\n    ");
-}
-
-// Persian uses six weights, and even preloaded they arrive late enough to show a
-// visible font swap. Embedding the subset woff2 files as data URIs in the page
-// makes them available before the first paint, with zero font requests.
-async function renderInlineFonts(lang, assetNames) {
-  if (lang !== "fa") return "";
-  const faces = [];
-  for (const name of assetNames) {
-    const match = /^IRANYekanX-([A-Za-z]+)-.+\.woff2$/.exec(name);
-    if (!match || !(match[1] in IRANYEKAN_WEIGHTS)) continue;
-    const data = await readFile(join(DIST, "assets", name));
-    const weight = IRANYEKAN_WEIGHTS[match[1]];
-    faces.push(
-      `@font-face{font-family:"IRANYekanX Embedded";src:url(data:font/woff2;base64,${data.toString("base64")}) format("woff2");font-weight:${weight};font-style:normal;font-display:block}`,
-    );
-  }
-  faces.sort();
-  const stack = '"IRANYekanX Embedded", system-ui, -apple-system, sans-serif';
-  return `<style>
-    ${faces.join("\n    ")}
-    :root{--font-ui-fa:${stack}}
-  </style>`;
 }
 
 async function buildPageHtml(template, lang, appMarkup, assetNames) {
@@ -140,11 +114,6 @@ async function buildPageHtml(template, lang, appMarkup, assetNames) {
       '<meta name="theme-color" content="#1b1b21" />',
       `<meta name="theme-color" content="#1b1b21" />\n    ${preloads}`,
     );
-  }
-
-  const inlineFonts = await renderInlineFonts(lang, assetNames);
-  if (inlineFonts) {
-    html = html.replace("</head>", `    ${inlineFonts}\n  </head>`);
   }
 
   // Inject the prerendered application so the first paint has the full layout and

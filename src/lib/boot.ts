@@ -1,10 +1,7 @@
-import { preloadAlternateFonts } from "./languageFlip";
-
-const MIN_VISIBLE_MS = 520;
-const FONT_WAIT_MS = 1200;
-const CORE_IN_FALLBACK_MS = 500;
-const TILE_FLIP_FALLBACK_MS = 520;
-const SHEET_FLIP_FALLBACK_MS = 1050;
+const FONT_WAIT_MS = 650;
+const CORE_IN_FALLBACK_MS = 220;
+const TILE_FLIP_FALLBACK_MS = 320;
+const SHEET_FLIP_FALLBACK_MS = 650;
 
 let finished = false;
 
@@ -26,9 +23,8 @@ function waitForAnimations(prefix: string, fallbackMs: number): Promise<void> {
 }
 
 /**
- * Turns the centered brand tile 90deg edge-on, then seamlessly unfolds the real
- * A4 resume sheet from ±90deg to 0deg — sharing the exact same 3D paper-flip
- * DNA as the language switcher on both desktop and mobile.
+ * Turns the centered brand tile 90deg edge-on, then unfolds the real A4 resume
+ * sheet from ±90deg to 0deg without imposing an artificial dwell delay on LCP.
  */
 export async function revealBoot(): Promise<void> {
   if (finished) return;
@@ -38,11 +34,8 @@ export async function revealBoot(): Promise<void> {
   const boot = document.getElementById("boot");
   if (!boot) {
     root.dataset.boot = "revealed";
-    preloadAlternateFonts();
     return;
   }
-
-  const visibleSince = performance.now();
 
   const fonts =
     "fonts" in document && document.fonts ? document.fonts.ready.catch(() => undefined) : undefined;
@@ -51,13 +44,6 @@ export async function revealBoot(): Promise<void> {
     tasks.push(Promise.race([fonts, wait(FONT_WAIT_MS)]));
   }
   await Promise.all(tasks);
-
-  // Measure dwell time from when the boot tile is mounted/active, not navigation start,
-  // so production network latency never cuts off the entrance animation mid-flight.
-  const remaining = MIN_VISIBLE_MS - (performance.now() - visibleSince);
-  if (remaining > 0) {
-    await wait(remaining);
-  }
 
   // Two frames let layout effects (fit-zoom, stored view/scale) settle before unfolding.
   await new Promise<void>((resolve) => {
@@ -68,7 +54,6 @@ export async function revealBoot(): Promise<void> {
   if (reduceMotion) {
     root.dataset.boot = "revealed";
     boot.remove();
-    preloadAlternateFonts();
     return;
   }
 
@@ -90,5 +75,4 @@ export async function revealBoot(): Promise<void> {
 
   root.dataset.boot = "revealed";
   delete root.dataset.bootDir;
-  preloadAlternateFonts();
 }

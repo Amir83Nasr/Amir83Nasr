@@ -29,6 +29,7 @@ export function useSpotlight<T extends HTMLElement>() {
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
     reducedMotionRef.current = media.matches;
     const onChange = () => {
       reducedMotionRef.current = media.matches;
@@ -36,11 +37,21 @@ export function useSpotlight<T extends HTMLElement>() {
     const markDirty = () => {
       rectsDirtyRef.current = true;
     };
+    const bindScroll = () => {
+      if (hoverMedia.matches) {
+        window.addEventListener("scroll", markDirty, { passive: true, capture: true });
+        window.addEventListener("resize", markDirty, { passive: true });
+      } else {
+        window.removeEventListener("scroll", markDirty, { capture: true });
+        window.removeEventListener("resize", markDirty);
+      }
+    };
     media.addEventListener("change", onChange);
-    window.addEventListener("scroll", markDirty, { passive: true, capture: true });
-    window.addEventListener("resize", markDirty, { passive: true });
+    hoverMedia.addEventListener("change", bindScroll);
+    bindScroll();
     return () => {
       media.removeEventListener("change", onChange);
+      hoverMedia.removeEventListener("change", bindScroll);
       window.removeEventListener("scroll", markDirty, { capture: true });
       window.removeEventListener("resize", markDirty);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);

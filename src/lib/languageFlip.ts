@@ -3,10 +3,9 @@ import type { Language } from "./i18n";
 const FLIP_OUT_FALLBACK_MS = 480;
 const FLIP_IN_FALLBACK_MS = 820;
 const FONT_WAIT_MS = 2500;
-const FA_WEIGHTS = [400, 500, 600, 700, 800, 900] as const;
+const FA_WEIGHTS = [500, 600, 700, 800, 900] as const;
 
 let flipping = false;
-let preloaded = false;
 const localeFontPromises = new Map<Language, Promise<void>>();
 
 function wait(ms: number): Promise<void> {
@@ -49,25 +48,12 @@ function waitForCardAnimations(animationPrefix: string, fallbackMs: number): Pro
   ]);
 }
 
-function hasEmbeddedPersianFonts(): boolean {
-  if (!("fonts" in document) || !document.fonts) return false;
-  for (const face of document.fonts) {
-    if (face.family.replaceAll('"', "") === "IRANYekanX Embedded" && face.status === "loaded") {
-      return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Loads all font faces required by the target locale and caches the in-flight
- * promise so hover warming, post-boot preloading, and flips share one request.
+ * promise so hover warming and flips share one request.
  */
 export function ensureLocaleFonts(lang: Language): Promise<void> {
   if (!("fonts" in document) || !document.fonts) return Promise.resolve();
-
-  // Prerendered /fa/ pages already inline all Persian weights as data URIs.
-  if (lang === "fa" && hasEmbeddedPersianFonts()) return Promise.resolve();
 
   const existing = localeFontPromises.get(lang);
   if (existing) return existing;
@@ -86,20 +72,6 @@ export function ensureLocaleFonts(lang: Language): Promise<void> {
 /** Starts fetching a locale's fonts ahead of time (e.g. on toggle hover/focus). */
 export function warmLocaleFonts(lang: Language): void {
   void ensureLocaleFonts(lang);
-}
-
-/**
- * Quietly warms the opposite locale's fonts right after initial boot settles so the
- * first language flip turns immediately at 90deg without pausing for downloads.
- */
-export function preloadAlternateFonts(): void {
-  if (preloaded || !("fonts" in document) || !document.fonts) return;
-  preloaded = true;
-
-  const nextLang: Language = document.documentElement.dataset.lang === "fa" ? "en" : "fa";
-  window.setTimeout(() => {
-    void ensureLocaleFonts(nextLang);
-  }, 0);
 }
 
 /**
