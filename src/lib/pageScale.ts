@@ -29,6 +29,7 @@ export function snapPageScale(value: number) {
 }
 
 export function getInitialPageScale() {
+  if (typeof window === "undefined") return 1;
   try {
     const stored = Number(localStorage.getItem(PAGE_SCALE_STORAGE_KEY));
     if (Number.isFinite(stored) && stored > 0) return clampPageScale(stored);

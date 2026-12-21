@@ -85,7 +85,7 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ "--page-order": order } as CSSProperties}
-      className="page-enter page-card sel-paper relative flex h-page-h w-page-w flex-col overflow-hidden rounded-3xl bg-paper font-display leading-[1.1] text-ink antialiased shadow-[0_2px_18px_rgb(0_0_0/0.35)] print:break-after-page print:rounded-none print:shadow-none print:last:break-after-auto"
+      className="page-card sel-paper relative flex h-page-h w-page-w flex-col overflow-hidden rounded-3xl bg-paper font-display leading-[1.1] text-ink antialiased shadow-[0_2px_18px_rgb(0_0_0/0.35)] print:break-after-page print:rounded-none print:shadow-none print:last:break-after-auto"
     >
       {header && (
         <header className="h-banner flex-none">

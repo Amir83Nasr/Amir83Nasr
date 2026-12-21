@@ -1,6 +1,6 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { runnerImport } from "vite-plus";
+import { createServer, runnerImport } from "vite-plus";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
@@ -46,9 +46,9 @@ function renderHeadTags(meta, locale) {
     `<meta property="og:title" content="${escapeHtml(meta.ogTitle)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:image" content="${escapeHtml(meta.ogImage)}" />`,
-    `<meta property="og:image:type" content="image/png" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:type" content="${escapeHtml(meta.ogImageType)}" />`,
+    `<meta property="og:image:width" content="${meta.ogImageWidth}" />`,
+    `<meta property="og:image:height" content="${meta.ogImageHeight}" />`,
     `<meta property="og:image:alt" content="${escapeHtml(meta.ogImageAlt)}" />`,
     `<meta property="profile:first_name" content="${escapeHtml(meta.givenName)}" />`,
     `<meta property="profile:last_name" content="${escapeHtml(meta.familyName)}" />`,
@@ -63,115 +63,63 @@ function renderHeadTags(meta, locale) {
   ].join("\n    ");
 }
 
-/**
- * Generates semantic HTML placed inside `#root` before React hydrates/mounts.
- * Crawlers and link previewers read complete bilingual resume content without
- * executing JavaScript, while browsers immediately replace `#root` with the
- * interactive React application.
- */
-function renderStaticFallback(meta, locale) {
-  const { profile, about, skillGroups, experiences, educations, certifications, projectPages } =
-    locale;
+const IRANYEKAN_WEIGHTS = {
+  Regular: 400,
+  Medium: 500,
+  DemiBold: 600,
+  Bold: 700,
+  ExtraBold: 800,
+  Black: 900,
+};
 
-  const altNameLabel =
-    meta.lang === "fa"
-      ? "Amir Hossein Nasrollahi (Amirhossein Nasrollahi · Amir83Nasr)"
-      : "امیرحسین نصراللهی (امیر حسین نصراللهی · Amir83Nasr)";
-
-  const rolesHtml = profile.roles.map((role) => `<li>${escapeHtml(role)}</li>`).join("");
-  const aboutHtml = about.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
-  const skillsHtml = skillGroups
+// Font files are emitted by Vite with content hashes; preload the ones the locale
+// renders with so text paints in its final typeface on the first frame.
+// Persian inlines its fonts instead (see renderInlineFonts).
+function renderFontPreloads(lang, assetNames) {
+  if (lang === "fa") return "";
+  const fonts = assetNames
+    .filter((name) => name.startsWith("Jaro-latin-") && name.endsWith(".woff2"))
+    .sort();
+  return fonts
     .map(
-      (group) =>
-        `<h3>${escapeHtml(group.label)}</h3><ul>${group.items
-          .map((item) => `<li>${escapeHtml(item)}</li>`)
-          .join("")}</ul>`,
+      (name) =>
+        `<link rel="preload" href="/assets/${escapeHtml(name)}" as="font" type="font/woff2" crossorigin />`,
     )
-    .join("");
-  const experiencesHtml = experiences
-    .map(
-      (exp) =>
-        `<li><strong>${escapeHtml(exp.title)}</strong> — ${escapeHtml(exp.subtitle)}${
-          exp.period ? ` (${escapeHtml(exp.period)})` : ""
-        }${exp.note ? ` · ${escapeHtml(exp.note)}` : ""}</li>`,
-    )
-    .join("");
-  const educationsHtml = educations
-    .map(
-      (edu) =>
-        `<li><strong>${escapeHtml(edu.title)} ${escapeHtml(edu.field)}</strong> — ${escapeHtml(
-          edu.university,
-        )} (${escapeHtml(edu.period)})</li>`,
-    )
-    .join("");
-  const certsHtml = certifications
-    .map(
-      (cert) =>
-        `<li><strong>${escapeHtml(cert.title)}</strong> — ${escapeHtml(cert.instructor)}${
-          cert.provider ? `, ${escapeHtml(cert.provider)}` : ""
-        }</li>`,
-    )
-    .join("");
-  const projectsHtml = projectPages
-    .flatMap((page) => page.projects)
-    .map(
-      (project) =>
-        `<article><h3><a href="${escapeHtml(project.url)}">${escapeHtml(
-          project.name,
-        )}</a></h3><p><strong>${escapeHtml(project.tagline)}</strong></p><p>${escapeHtml(
-          project.description,
-        )}</p><p>${escapeHtml(project.stack.join(" · "))}</p></article>`,
-    )
-    .join("");
-
-  return `<main dir="${meta.dir}" lang="${meta.lang}">
-      <header>
-        <h1>${escapeHtml(meta.personName)}</h1>
-        <p>${escapeHtml(altNameLabel)}</p>
-        <ul>${rolesHtml}</ul>
-        <p>
-          <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a> ·
-          <a href="${escapeHtml(profile.githubUrl)}">GitHub</a> ·
-          <a href="${escapeHtml(profile.telegramUrl)}">Telegram</a> ·
-          <a href="${escapeHtml(meta.pdfUrl)}">PDF</a> ·
-          <a href="${escapeHtml(meta.switchPath)}">${escapeHtml(meta.switchLabel)}</a>
-        </p>
-        <img src="/${escapeHtml(profile.photoWebp)}" alt="${escapeHtml(
-          meta.imageAlt,
-        )}" width="900" height="900" />
-      </header>
-      <section>
-        <h2>${escapeHtml(locale.strings.intro.aboutTitle)}</h2>
-        ${aboutHtml}
-      </section>
-      <section>
-        <h2>${escapeHtml(locale.strings.intro.skillsTitle)}</h2>
-        ${skillsHtml}
-      </section>
-      <section>
-        <h2>${escapeHtml(locale.strings.experience.experiencesTitle)}</h2>
-        <ul>${experiencesHtml}</ul>
-      </section>
-      <section>
-        <h2>${escapeHtml(locale.strings.experience.educationsTitle)}</h2>
-        <ul>${educationsHtml}</ul>
-      </section>
-      <section>
-        <h2>${escapeHtml(locale.strings.experience.certificationsTitle)}</h2>
-        <ul>${certsHtml}</ul>
-      </section>
-      <section>
-        <h2>${escapeHtml(locale.strings.rail.projectsLabel)}</h2>
-        ${projectsHtml}
-      </section>
-    </main>`;
+    .join("\n    ");
 }
 
-function buildPageHtml(template, lang) {
+// Persian uses six weights, and even preloaded they arrive late enough to show a
+// visible font swap. Embedding the subset woff2 files as data URIs in the page
+// makes them available before the first paint, with zero font requests.
+async function renderInlineFonts(lang, assetNames) {
+  if (lang !== "fa") return "";
+  const faces = [];
+  for (const name of assetNames) {
+    const match = /^IRANYekanX-([A-Za-z]+)-.+\.woff2$/.exec(name);
+    if (!match || !(match[1] in IRANYEKAN_WEIGHTS)) continue;
+    const data = await readFile(join(DIST, "assets", name));
+    const weight = IRANYEKAN_WEIGHTS[match[1]];
+    faces.push(
+      `@font-face{font-family:"IRANYekanX Embedded";src:url(data:font/woff2;base64,${data.toString("base64")}) format("woff2");font-weight:${weight};font-style:normal;font-display:block}`,
+    );
+  }
+  faces.sort();
+  const stack = '"IRANYekanX Embedded", system-ui, -apple-system, sans-serif';
+  return `<style>
+    ${faces.join("\n    ")}
+    html[data-lang="fa"]{--font-display:${stack};--font-body:${stack};--font-ui:${stack}}
+  </style>`;
+}
+
+async function buildPageHtml(template, lang, appMarkup, assetNames) {
   const meta = SEO_BY_LANG[lang];
   const locale = LOCALES[lang];
+  const dir = locale.dir;
 
-  let html = template.replace(/<html\s+lang="[^"]*"/, `<html lang="${meta.lang}"`);
+  let html = template.replace(
+    /<html\s+lang="[^"]*"[^>]*>/,
+    `<html lang="${meta.lang}" dir="${dir}" translate="no" class="notranslate" data-lang="${meta.lang}">`,
+  );
 
   // Replace the SEO head block between the markers with the locale-specific head tags.
   const seoBlockRe = /<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/;
@@ -183,26 +131,59 @@ function buildPageHtml(template, lang) {
     `<!-- SEO:START -->\n    ${renderHeadTags(meta, locale)}\n    <!-- SEO:END -->`,
   );
 
-  // Inject complete semantic HTML inside #root for non-JS crawlers.
+  const preloads = renderFontPreloads(lang, assetNames);
+  if (preloads) {
+    html = html.replace(
+      '<meta name="theme-color" content="#1b1b21" />',
+      `<meta name="theme-color" content="#1b1b21" />\n    ${preloads}`,
+    );
+  }
+
+  const inlineFonts = await renderInlineFonts(lang, assetNames);
+  if (inlineFonts) {
+    html = html.replace("</head>", `    ${inlineFonts}\n  </head>`);
+  }
+
+  // Inject the prerendered application so the first paint has the full layout and
+  // content instead of an empty shell waiting for JavaScript.
   const rootRe = /<div id="root"><\/div>/;
   if (!rootRe.test(html)) {
     throw new Error('Could not find empty <div id="root"></div> in dist/index.html');
   }
-  html = html.replace(rootRe, `<div id="root">${renderStaticFallback(meta, locale)}</div>`);
+  html = html.replace(rootRe, () => `<div id="root">${appMarkup}</div>`);
 
   return html;
 }
 
 const template = await readFile(join(DIST, "index.html"), "utf8");
+const assetNames = await readdir(join(DIST, "assets"));
+
+const vite = await createServer({
+  root: ROOT,
+  logLevel: "error",
+  appType: "custom",
+  server: { middlewareMode: true },
+});
+
+let rendered;
+try {
+  const serverEntry = await vite.ssrLoadModule("/src/entry-server.tsx");
+  rendered = {
+    en: serverEntry.render("en"),
+    fa: serverEntry.render("fa"),
+  };
+} finally {
+  await vite.close();
+}
 
 // Write English root page.
-const enHtml = buildPageHtml(template, "en");
+const enHtml = await buildPageHtml(template, "en", rendered.en, assetNames);
 await writeFile(join(DIST, "index.html"), enHtml, "utf8");
 
 // Write Persian page at /fa/index.html.
 const faDir = join(DIST, "fa");
 await mkdir(faDir, { recursive: true });
-const faHtml = buildPageHtml(template, "fa");
+const faHtml = await buildPageHtml(template, "fa", rendered.fa, assetNames);
 await writeFile(join(faDir, "index.html"), faHtml, "utf8");
 
-console.log("SEO pages generated: dist/index.html (en), dist/fa/index.html (fa)");
+console.log("Prerendered pages generated: dist/index.html (en), dist/fa/index.html (fa)");

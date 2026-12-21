@@ -56,6 +56,7 @@ const VIEW_MODE_STORAGE_KEY = "resume-view-mode";
 const MOBILE_QUERY = "(max-width: 919px)";
 
 function getInitialViewMode(): ViewMode {
+  if (typeof window === "undefined") return "vertical";
   if (window.matchMedia(MOBILE_QUERY).matches) return "vertical";
   try {
     return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === "horizontal" ? "horizontal" : "vertical";
@@ -100,9 +101,9 @@ export default function App() {
   const { locale } = useLanguage();
   const { projectPages, strings } = locale;
   const pageEntries = useMemo(() => buildPageEntries(locale), [locale]);
-  const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
+  const [viewMode, setViewMode] = useState<ViewMode>("vertical");
   const [activePage, setActivePage] = useState(pageEntries[0].id);
-  const [pageScale, setPageScale] = useState(getInitialPageScale);
+  const [pageScale, setPageScale] = useState(1);
   const horizontal = viewMode === "horizontal";
   const mainRef = useFitToViewport(horizontal, pageScale);
   // Keep element identity stable while scrolling so active-page updates don't
@@ -133,6 +134,12 @@ export default function App() {
     activePageRef.current = activePage;
   }, [activePage]);
 
+  // Restore stored preferences after hydration so the server-rendered markup matches first.
+  useEffect(() => {
+    setViewMode(getInitialViewMode());
+    setPageScale(getInitialPageScale());
+  }, []);
+
   // The first timer is enough; the hint also hides on the first scroll or click.
   useEffect(() => {
     if (!hintVisible) return;
@@ -149,16 +156,14 @@ export default function App() {
     };
   }, [horizontal]);
 
-  useEffect(() => {
+  const changePageScale = useCallback((next: number) => {
+    const value = clampPageScale(next);
+    setPageScale(value);
     try {
-      localStorage.setItem(PAGE_SCALE_STORAGE_KEY, String(pageScale));
+      localStorage.setItem(PAGE_SCALE_STORAGE_KEY, String(value));
     } catch {
       // Storage unavailable; keep the in-memory scale.
     }
-  }, [pageScale]);
-
-  const changePageScale = useCallback((next: number) => {
-    setPageScale(clampPageScale(next));
   }, []);
 
   const toggleViewMode = useCallback(() => {
@@ -221,13 +226,12 @@ export default function App() {
   }, []);
 
   const shareResume = useCallback(async () => {
-    const url = window.location.href;
+    const url = window.location.href.replace(/\/$/, "");
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({
           title: document.title,
-          text: strings.shareText,
-          url,
+          text: `${strings.shareText}\n${strings.shareResumeLabel} ${url}`,
         });
         return;
       } catch (error) {
@@ -236,7 +240,13 @@ export default function App() {
     }
     const ok = await copyText(url);
     notify(ok ? strings.shareCopied : strings.shareFailed);
-  }, [notify, strings.shareCopied, strings.shareFailed, strings.shareText]);
+  }, [
+    notify,
+    strings.shareCopied,
+    strings.shareFailed,
+    strings.shareResumeLabel,
+    strings.shareText,
+  ]);
 
   // Track the active page, scroll distance and each page's depth offset.
   useEffect(() => {
@@ -351,16 +361,13 @@ export default function App() {
       null;
     let suppressClick = false;
 
-    // Pages flow right-to-left (page-reverse), so a vertical wheel scrolls the
-    // same continuous distance as the vertical view; horizontal trackpad/wheel
-    // gestures keep native behavior.
+    // Only horizontal gestures scroll the canvas: horizontal trackpad/wheel input
+    // keeps native behavior, while vertical wheel input is swallowed so it never
+    // moves the pages.
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) return;
-      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-      if (Math.abs(event.deltaY) < 0.5) return;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       event.preventDefault();
-      const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? main.clientWidth : 1;
-      main.scrollLeft -= event.deltaY * unit;
     };
 
     const onPointerDown = (event: PointerEvent) => {

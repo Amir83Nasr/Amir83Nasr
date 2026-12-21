@@ -4,50 +4,61 @@
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-Regular.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-Medium.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-DemiBold.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-DemiBold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-Bold.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-ExtraBold.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-ExtraBold.woff2") format("woff2");
   font-weight: 800;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: "IRANYekanX";
-  src: url("../assets/fonts/IRANYekanX-Black.ttf") format("truetype");
+  src: url("../assets/fonts/IRANYekanX-Black.woff2") format("woff2");
   font-weight: 900;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Jaro";
+  src: url("../assets/fonts/Jaro-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ─── DESIGN TOKENS ─────────────────────────────────────────────── */
@@ -297,13 +308,6 @@ html[data-lang="fa"] .custom-cursor__copy {
 
 /* ─── MOTION ────────────────────────────────────────────────────── */
 
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    translate: 0 8mm;
-  }
-}
-
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -346,11 +350,6 @@ html[data-lang="fa"] .custom-cursor__copy {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page-enter {
-    animation: page-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--page-order, 0) * 90ms + 50ms);
-  }
-
   /* The banner gears are driven by scroll position (set via --scroll-rot). */
   .gear-spin,
   .gear-spin-reverse {
@@ -371,13 +370,6 @@ html[data-lang="fa"] .custom-cursor__copy {
 }
 
 @media print {
-  .page-enter {
-    animation: none !important;
-    opacity: 1 !important;
-    translate: none !important;
-    transform: none !important;
-  }
-
   .gear-spin,
   .gear-spin-reverse,
   .toast-enter {

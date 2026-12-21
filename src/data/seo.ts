@@ -25,6 +25,9 @@ export interface SeoMeta {
   ogLocale: string;
   ogLocaleAlternate: string;
   ogImage: string;
+  ogImageType: string;
+  ogImageWidth: number;
+  ogImageHeight: number;
   ogImageAlt: string;
   personName: string;
   givenName: string;
@@ -49,7 +52,10 @@ export const SEO_BY_LANG: Record<Language, SeoMeta> = {
     ogTitle: "Amir Hossein Nasrollahi — Full Stack Web Developer & UI/UX, Graphic Designer",
     ogLocale: "en_US",
     ogLocaleAlternate: "fa_IR",
-    ogImage: `${SITE_URL}/og-image-en.png`,
+    ogImage: `${SITE_URL}/profile.webp`,
+    ogImageType: "image/webp",
+    ogImageWidth: 900,
+    ogImageHeight: 900,
     ogImageAlt:
       "Amir Hossein Nasrollahi (امیرحسین نصراللهی) — Full Stack Web Developer & UI/UX, Graphic Designer",
     personName: "Amir Hossein Nasrollahi",
@@ -73,7 +79,10 @@ export const SEO_BY_LANG: Record<Language, SeoMeta> = {
     ogTitle: "امیرحسین نصراللهی — توسعه‌دهنده فول‌استک وب و طراح گرافیک، UI/UX",
     ogLocale: "fa_IR",
     ogLocaleAlternate: "en_US",
-    ogImage: `${SITE_URL}/og-image-fa.png`,
+    ogImage: `${SITE_URL}/profile.webp`,
+    ogImageType: "image/webp",
+    ogImageWidth: 900,
+    ogImageHeight: 900,
     ogImageAlt:
       "امیرحسین نصراللهی (Amir Hossein Nasrollahi) — توسعه‌دهنده فول‌استک وب و طراح UI/UX و گرافیک",
     personName: "امیرحسین نصراللهی",

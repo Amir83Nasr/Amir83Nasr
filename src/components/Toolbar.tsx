@@ -20,7 +20,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
   const { profile, strings } = locale;
   const viewLabel = horizontal ? strings.toolbar.verticalView : strings.toolbar.horizontalView;
   const [hidden, setHidden] = useState(false);
-  const [compact, setCompact] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+  const [compact, setCompact] = useState(false);
 
   // On mobile the toolbar docks at the bottom edge: tuck it away while scrolling
   // down the page, then bring it back as soon as the reader scrolls up.
@@ -62,7 +62,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
 
   return (
     <nav
-      dir={locale.dir}
+      dir="ltr"
       aria-label={strings.toolbar.navLabel}
       data-hidden={hidden || undefined}
       onFocus={() => setHidden(false)}
@@ -81,7 +81,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
             className={
               lang === "en"
                 ? "inline-flex translate-y-[0.135em] items-center justify-center text-[17px] leading-none font-bold"
-                : "inline-flex items-center justify-center text-[13px] leading-none font-bold"
+                : "inline-flex items-center justify-center text-[16px] leading-none font-bold"
             }
             style={
               lang === "en"
@@ -144,7 +144,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
           href={`${import.meta.env.BASE_URL}${encodeURIComponent(strings.toolbar.pdfFile)}`}
           download={strings.toolbar.pdfDownloadName}
           aria-label={strings.toolbar.downloadLabel}
-          className={`${BUTTON} sel-accent bg-accent hover:bg-accent hover:brightness-[1.12]`}
+          className={`${BUTTON} sel-accent bg-accent font-sans hover:bg-accent hover:brightness-[1.12]`}
         >
           <DownloadIcon className={ICON} />
           <span className="sm:hidden">{strings.toolbar.downloadShort}</span>

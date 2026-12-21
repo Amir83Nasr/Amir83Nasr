@@ -20,6 +20,7 @@ export function toEnglishDigits(value: string): string {
 }
 
 export function getInitialLanguage(): Language {
+  if (typeof window === "undefined") return "en";
   try {
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get("lang");

@@ -21,6 +21,7 @@ export interface ResumeStrings {
   pageTitle: string;
   awayTitle: string;
   shareText: string;
+  shareResumeLabel: string;
   copiedToast: (name: string) => string;
   copyFailedToast: (name: string) => string;
   shareCopied: string;
@@ -129,7 +130,8 @@ const enContent: LocaleContent = {
   strings: {
     pageTitle: "Amir Hossein Nasrollahi",
     awayTitle: "Hey, come back — Amir Hossein Nasrollahi",
-    shareText: "Resume of Amir Hossein Nasrollahi",
+    shareText: "Amir Hossein Nasrollahi",
+    shareResumeLabel: "Resume",
     copiedToast: (name) => `${name} copied`,
     copyFailedToast: (name) => `Couldn't copy ${name.toLowerCase()}`,
     shareCopied: "Link copied to clipboard",
@@ -476,7 +478,8 @@ const faContent: LocaleContent = {
   strings: {
     pageTitle: "امیرحسین نصراللهی",
     awayTitle: "برگرد اینجا — امیرحسین نصراللهی",
-    shareText: "رزومه امیرحسین نصراللهی",
+    shareText: "امیرحسین نصراللهی",
+    shareResumeLabel: "رزومه",
     copiedToast: (name) => `${name} کپی شد`,
     copyFailedToast: (name) => `کپی ${name} انجام نشد`,
     shareCopied: "لینک در کلیپ‌بورد کپی شد",

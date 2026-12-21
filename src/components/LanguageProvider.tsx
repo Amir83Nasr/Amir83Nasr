@@ -17,9 +17,22 @@ function syncUrlForLanguage(next: Language) {
   }
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Language>(getInitialLanguage);
+export function LanguageProvider({
+  children,
+  initialLang,
+}: {
+  children: ReactNode;
+  initialLang?: Language;
+}) {
+  const [lang, setLang] = useState<Language>(() => initialLang ?? getInitialLanguage());
   const locale = LOCALES[lang];
+
+  // Apply a stored/queried language preference that differs from the prerendered locale.
+  useEffect(() => {
+    if (!initialLang) return;
+    const preferred = getInitialLanguage();
+    if (preferred !== initialLang) setLang(preferred);
+  }, [initialLang]);
 
   useEffect(() => {
     const root = document.documentElement;
