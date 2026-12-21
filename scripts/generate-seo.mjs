@@ -9,7 +9,7 @@ const { module: localesMod } = await runnerImport("./src/data/locales.ts");
 const { module: seoMod } = await runnerImport("./src/data/seo.ts");
 
 const { LOCALES } = localesMod;
-const { SEO_BY_LANG, SITE_URL, buildJsonLd } = seoMod;
+const { SEO_BY_LANG, SITE_NAME, SITE_URL, buildJsonLd } = seoMod;
 
 function escapeHtml(value) {
   return String(value)
@@ -35,13 +35,15 @@ function renderHeadTags(meta, locale) {
     `<link rel="alternate" hreflang="en" href="${escapeHtml(`${SITE_URL}/`)}" />`,
     `<link rel="alternate" hreflang="fa" href="${escapeHtml(`${SITE_URL}/fa/`)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_URL}/`)}" />`,
+    `<link rel="icon" href="/favicon.ico" sizes="48x48" />`,
+    `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />`,
     `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`,
-    `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
-    `<meta name="application-name" content="Amir Hossein Nasrollahi" />`,
-    `<meta name="apple-mobile-web-app-title" content="Amir Hossein Nasrollahi" />`,
+    `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />`,
+    `<meta name="application-name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta name="apple-mobile-web-app-title" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:type" content="profile" />`,
     `<meta property="og:url" content="${escapeHtml(meta.canonicalUrl)}" />`,
-    `<meta property="og:site_name" content="${escapeHtml(meta.personName)}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:locale" content="${escapeHtml(meta.ogLocale)}" />`,
     `<meta property="og:locale:alternate" content="${escapeHtml(meta.ogLocaleAlternate)}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.ogTitle)}" />`,
@@ -108,7 +110,7 @@ async function renderInlineFonts(lang, assetNames) {
   const stack = '"IRANYekanX Embedded", system-ui, -apple-system, sans-serif';
   return `<style>
     ${faces.join("\n    ")}
-    html[data-lang="fa"]{--font-display:${stack};--font-body:${stack};--font-ui:${stack}}
+    :root{--font-ui-fa:${stack}}
   </style>`;
 }
 

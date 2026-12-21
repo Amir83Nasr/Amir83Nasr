@@ -9,10 +9,12 @@ const DIST = join(ROOT, "dist");
 const TARGETS = [
   {
     lang: "en",
+    path: "/",
     output: join(ROOT, "public", "Amir Hossein Nasrollahi Resume EN.pdf"),
   },
   {
     lang: "fa",
+    path: "/fa/",
     output: join(ROOT, "public", "Amir Hossein Nasrollahi Resume FA.pdf"),
   },
 ];
@@ -57,16 +59,8 @@ const browser = await chromium.launch();
 try {
   for (const target of TARGETS) {
     const context = await browser.newContext({ serviceWorkers: "block" });
-    await context.addInitScript((lang) => {
-      try {
-        localStorage.setItem("resume-lang", lang);
-      } catch {
-        // Storage unavailable.
-      }
-    }, target.lang);
-
     const page = await context.newPage();
-    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${port}${target.path}`, { waitUntil: "networkidle" });
     await page.waitForFunction(
       (lang) => document.documentElement.dataset.lang === lang,
       target.lang,

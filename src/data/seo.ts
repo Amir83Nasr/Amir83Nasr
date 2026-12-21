@@ -2,6 +2,7 @@ import type { LocaleContent } from "./locales";
 import type { Language } from "../lib/i18n";
 
 export const SITE_URL = "https://amir83nasr.ir";
+export const SITE_NAME = "Amir83Nasr";
 
 export const ALTERNATE_NAMES = [
   "امیرحسین نصراللهی",
@@ -44,7 +45,7 @@ export const SEO_BY_LANG: Record<Language, SeoMeta> = {
     dir: "ltr",
     path: "/",
     canonicalUrl: `${SITE_URL}/`,
-    title: "Amir Hossein Nasrollahi | امیرحسین نصراللهی",
+    title: "Amir Hossein Nasrollahi",
     description:
       "Interactive resume of Amir Hossein Nasrollahi (امیرحسین نصراللهی) — Full Stack Web Developer, UI/UX and Graphic Designer at University of Tehran. Explore experience, skills, projects, and download PDF.",
     keywords:
@@ -71,7 +72,7 @@ export const SEO_BY_LANG: Record<Language, SeoMeta> = {
     dir: "rtl",
     path: "/fa/",
     canonicalUrl: `${SITE_URL}/fa/`,
-    title: "امیرحسین نصراللهی | Amir Hossein Nasrollahi",
+    title: "امیرحسین نصراللهی",
     description:
       "رزومه تعاملی امیرحسین نصراللهی (Amir Hossein Nasrollahi) — توسعه‌دهنده فول‌استک وب و طراح گرافیک، رابط و تجربه کاربری (UI/UX)، دانشجوی دانشگاه تهران. مشاهده سوابق، مهارت‌ها، پروژه‌ها و دانلود نسخه PDF.",
     keywords:
@@ -117,8 +118,8 @@ export function buildJsonLd(lang: Language, locale: LocaleContent) {
         "@type": "WebSite",
         "@id": websiteId,
         url: `${SITE_URL}/`,
-        name: "Amir Hossein Nasrollahi — امیرحسین نصراللهی",
-        alternateName: [...ALTERNATE_NAMES],
+        name: SITE_NAME,
+        alternateName: ["Amir Hossein Nasrollahi", "امیرحسین نصراللهی", "amir83nasr.ir"],
         inLanguage: ["en", "fa"],
         publisher: { "@id": personId },
       },

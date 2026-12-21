@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { warmLocaleFonts } from "../lib/languageFlip";
 import { useLanguage } from "./LanguageContext";
 import { Tooltip } from "./ui/Tooltip";
 
@@ -58,6 +59,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
     };
   }, [horizontal]);
 
+  const targetLang = lang === "en" ? "fa" : "en";
   const tooltipSide = compact ? "top" : "left";
 
   return (
@@ -68,11 +70,13 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
       onFocus={() => setHidden(false)}
       className={`chrome-ui sel-ink fixed bottom-4 left-1/2 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-2xl bg-ink p-1.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+1.5rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none min-[920px]:top-1/2 min-[920px]:right-4 min-[920px]:bottom-auto min-[920px]:left-auto min-[920px]:translate-x-0 min-[920px]:-translate-y-1/2 min-[920px]:flex-col min-[920px]:data-[hidden]:translate-y-0 min-[920px]:data-[hidden]:scale-100 min-[920px]:data-[hidden]:opacity-100 print:hidden`}
     >
-      <Tooltip label={strings.toolbar.languageLabel} side={tooltipSide}>
+      <Tooltip label={strings.toolbar.languageLabel} side={tooltipSide} lang={targetLang}>
         <button
           type="button"
           aria-pressed={lang === "fa"}
           aria-label={strings.toolbar.languageLabel}
+          onPointerEnter={() => warmLocaleFonts(targetLang)}
+          onFocus={() => warmLocaleFonts(targetLang)}
           onClick={toggleLanguage}
           className={`${BUTTON} min-h-9 min-w-10 bg-white/10 ring-1 ring-white/15 hover:bg-white/20`}
         >
@@ -85,8 +89,8 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
             }
             style={
               lang === "en"
-                ? { fontFamily: '"IRANYekanX", system-ui, sans-serif' }
-                : { fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif' }
+                ? { fontFamily: "var(--font-ui-fa)" }
+                : { fontFamily: "var(--font-ui-en)" }
             }
           >
             {strings.toolbar.languageBadge}

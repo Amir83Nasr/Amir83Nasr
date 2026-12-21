@@ -155,7 +155,7 @@ const enContent: LocaleContent = {
       downloadShort: "PDF",
       pdfFile: "Amir Hossein Nasrollahi Resume EN.pdf",
       pdfDownloadName: "Amir Hossein Nasrollahi Resume EN.pdf",
-      languageLabel: "نسخه فارسی (Persian)",
+      languageLabel: "نسخه فارسی",
       languageBadge: "فا",
     },
     slider: {

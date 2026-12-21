@@ -1,7 +1,5 @@
 export type Language = "en" | "fa";
 
-export const LANGUAGE_STORAGE_KEY = "resume-lang";
-
 const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"] as const;
 const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"] as const;
 
@@ -22,15 +20,14 @@ export function toEnglishDigits(value: string): string {
 export function getInitialLanguage(): Language {
   if (typeof window === "undefined") return "en";
   try {
+    const pathname = window.location.pathname;
+    if (/^\/fa(\/|$)/.test(pathname)) return "fa";
+
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get("lang");
     if (paramLang === "fa" || paramLang === "en") return paramLang;
 
-    const pathname = window.location.pathname;
-    if (/^\/fa(\/|$)/.test(pathname)) return "fa";
-    if (/^\/en(\/|$)/.test(pathname)) return "en";
-
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "fa" ? "fa" : "en";
+    return "en";
   } catch {
     return "en";
   }

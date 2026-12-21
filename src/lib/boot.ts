@@ -1,7 +1,8 @@
 import { preloadAlternateFonts } from "./languageFlip";
 
-const MIN_VISIBLE_MS = 900;
-const FONT_WAIT_MS = 900;
+const MIN_VISIBLE_MS = 520;
+const FONT_WAIT_MS = 1200;
+const CORE_IN_FALLBACK_MS = 500;
 const TILE_FLIP_FALLBACK_MS = 520;
 const SHEET_FLIP_FALLBACK_MS = 1050;
 
@@ -41,13 +42,19 @@ export async function revealBoot(): Promise<void> {
     return;
   }
 
+  const visibleSince = performance.now();
+
   const fonts =
     "fonts" in document && document.fonts ? document.fonts.ready.catch(() => undefined) : undefined;
+  const tasks: Promise<unknown>[] = [waitForAnimations("boot-core-in", CORE_IN_FALLBACK_MS)];
   if (fonts) {
-    await Promise.race([fonts, wait(FONT_WAIT_MS)]);
+    tasks.push(Promise.race([fonts, wait(FONT_WAIT_MS)]));
   }
+  await Promise.all(tasks);
 
-  const remaining = MIN_VISIBLE_MS - performance.now();
+  // Measure dwell time from when the boot tile is mounted/active, not navigation start,
+  // so production network latency never cuts off the entrance animation mid-flight.
+  const remaining = MIN_VISIBLE_MS - (performance.now() - visibleSince);
   if (remaining > 0) {
     await wait(remaining);
   }

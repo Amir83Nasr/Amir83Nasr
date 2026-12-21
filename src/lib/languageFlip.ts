@@ -2,10 +2,12 @@ import type { Language } from "./i18n";
 
 const FLIP_OUT_FALLBACK_MS = 480;
 const FLIP_IN_FALLBACK_MS = 820;
-const FONT_WAIT_MS = 700;
+const FONT_WAIT_MS = 2500;
+const FA_WEIGHTS = [400, 500, 600, 700, 800, 900] as const;
 
 let flipping = false;
 let preloaded = false;
+const localeFontPromises = new Map<Language, Promise<void>>();
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -47,44 +49,64 @@ function waitForCardAnimations(animationPrefix: string, fallbackMs: number): Pro
   ]);
 }
 
+function hasEmbeddedPersianFonts(): boolean {
+  if (!("fonts" in document) || !document.fonts) return false;
+  for (const face of document.fonts) {
+    if (face.family.replaceAll('"', "") === "IRANYekanX Embedded" && face.status === "loaded") {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Quietly warms the opposite locale's fonts after initial boot settles so the
+ * Loads all font faces required by the target locale and caches the in-flight
+ * promise so hover warming, post-boot preloading, and flips share one request.
+ */
+export function ensureLocaleFonts(lang: Language): Promise<void> {
+  if (!("fonts" in document) || !document.fonts) return Promise.resolve();
+
+  // Prerendered /fa/ pages already inline all Persian weights as data URIs.
+  if (lang === "fa" && hasEmbeddedPersianFonts()) return Promise.resolve();
+
+  const existing = localeFontPromises.get(lang);
+  if (existing) return existing;
+
+  const descriptors =
+    lang === "fa" ? FA_WEIGHTS.map((weight) => `${weight} 16px "IRANYekanX"`) : ['400 16px "Jaro"'];
+
+  const promise = Promise.allSettled(
+    descriptors.map((descriptor) => document.fonts.load(descriptor)),
+  ).then(() => undefined);
+
+  localeFontPromises.set(lang, promise);
+  return promise;
+}
+
+/** Starts fetching a locale's fonts ahead of time (e.g. on toggle hover/focus). */
+export function warmLocaleFonts(lang: Language): void {
+  void ensureLocaleFonts(lang);
+}
+
+/**
+ * Quietly warms the opposite locale's fonts right after initial boot settles so the
  * first language flip turns immediately at 90deg without pausing for downloads.
  */
 export function preloadAlternateFonts(): void {
   if (preloaded || !("fonts" in document) || !document.fonts) return;
   preloaded = true;
 
-  const load = () => {
-    const lang = document.documentElement.dataset.lang;
-    const families =
-      lang === "fa"
-        ? ['400 16px "Jaro"']
-        : [
-            '400 16px "IRANYekanX"',
-            '500 16px "IRANYekanX"',
-            '600 16px "IRANYekanX"',
-            '700 16px "IRANYekanX"',
-            '800 16px "IRANYekanX"',
-            '900 16px "IRANYekanX"',
-          ];
-    for (const font of families) {
-      document.fonts.load(font).catch(() => undefined);
-    }
-  };
-
-  if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(load, { timeout: 2500 });
-  } else {
-    setTimeout(load, 800);
-  }
+  const nextLang: Language = document.documentElement.dataset.lang === "fa" ? "en" : "fa";
+  window.setTimeout(() => {
+    void ensureLocaleFonts(nextLang);
+  }, 0);
 }
 
 /**
  * Flips the A4 resume sheets in 3D when switching between English (LTR) and
- * Persian (RTL). Waits for the actual flip-out CSS animation to reach ±90deg
- * before swapping locale, direction and fonts, so there is never a visible
- * text snap or font flash.
+ * Persian (RTL). Starts loading the target locale's fonts as soon as the flip
+ * begins, and waits for both the CSS flip-out animation and the font faces to
+ * settle before unfolding, so there is never a visible text snap or font flash.
  */
 export async function runLanguageFlip(nextLang: Language, swap: () => void): Promise<void> {
   if (flipping) return;
@@ -98,6 +120,9 @@ export async function runLanguageFlip(nextLang: Language, swap: () => void): Pro
   flipping = true;
   const root = document.documentElement;
   const direction = nextLang === "fa" ? "to-fa" : "to-en";
+
+  // Start fetching target fonts immediately so download overlaps the flip-out animation.
+  const fontsPromise = ensureLocaleFonts(nextLang);
 
   // Clear any stale hover tilt so sheets start flipping straight from their scroll plane.
   document.querySelectorAll<HTMLElement>(".page-card[data-hover]").forEach((el) => {
@@ -116,9 +141,10 @@ export async function runLanguageFlip(nextLang: Language, swap: () => void): Pro
     // Swap invisibly while every sheet is edge-on at ±90deg.
     swap();
 
-    // Let React commit the new locale, direction and font-family, then ensure fonts are ready.
+    // Let React commit the new locale, direction and font tokens before checking readiness.
     await nextFrames(2);
-    await waitForFonts(FONT_WAIT_MS);
+    await Promise.race([fontsPromise, wait(FONT_WAIT_MS)]);
+    await waitForFonts(400);
 
     root.dataset.langFlip = "in";
     await nextFrames(1);
