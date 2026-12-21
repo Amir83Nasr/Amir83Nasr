@@ -8,7 +8,7 @@ interface OutlineCardProps {
 }
 
 const VARIANTS = {
-  default: "rounded-[2.2mm] px-[3.6mm] pt-[3.2mm] pb-[3.4mm]",
+  default: "rounded-[2.2mm] px-[3.6mm] pt-[2.3mm] pb-[2.5mm]",
   project: "rounded-[2.4mm] px-[4.6mm] pt-[4mm] pb-[4.6mm]",
 } as const;
 

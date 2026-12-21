@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext";
 
 export interface RailSection {
   id: string;
@@ -23,6 +24,8 @@ const pad = (value: number) => String(value).padStart(2, "0");
 const PREVIEW_HEIGHT = 148;
 
 export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRailProps) {
+  const { locale } = useLanguage();
+  const { formatNumber, strings } = locale;
   const activeIndex = Math.max(
     0,
     pages.findIndex((page) => page.id === activeId),
@@ -145,7 +148,8 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
     <>
       <nav
         ref={navRef}
-        aria-label="Resume pages"
+        dir={locale.dir}
+        aria-label={strings.rail.navLabel}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse") {
             setPreview(null);
@@ -158,11 +162,14 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
             setHoveredIndex(null);
           }
         }}
-        className="sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 min-[1160px]:flex print:hidden"
+        className="sel-ink fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col rounded-2xl bg-ink p-1.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 min-[1160px]:flex print:hidden"
       >
-        <div className="flex items-center justify-between gap-2 px-1.5 pt-1 pb-1.5 font-ui text-[10px] font-semibold tracking-[0.14em] text-on-ink/50 tabular-nums">
-          <span className="text-on-ink">{pad(activeIndex + 1)}</span>
-          <span>/ {pad(pages.length)}</span>
+        <div
+          dir="ltr"
+          className="flex items-center justify-between gap-2 px-1.5 pt-1 pb-1.5 font-ui text-[10px] font-semibold tracking-[0.14em] text-on-ink/50 tabular-nums"
+        >
+          <span className="text-on-ink">{formatNumber(pad(activeIndex + 1))}</span>
+          <span>/ {formatNumber(pad(pages.length))}</span>
         </div>
 
         <div className="relative flex flex-col gap-1 border-t border-white/10 pt-1">
@@ -183,7 +190,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                 <button
                   type="button"
                   title={page.label}
-                  aria-label={`Page ${index + 1}: ${page.label} — ${page.summary}`}
+                  aria-label={strings.rail.pageAria(index + 1, page.label, page.summary)}
                   aria-current={active ? "page" : undefined}
                   onClick={() => onSelect(page.id)}
                   onPointerEnter={(event) => {
@@ -193,7 +200,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                     setHoveredIndex(index);
                     showPreview(index, event.currentTarget);
                   }}
-                  className={`group flex w-full cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none ${
+                  className={`group flex w-full cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1.5 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none ${
                     active ? "" : "hover:bg-white/5"
                   }`}
                 >
@@ -234,11 +241,11 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                           : "bg-white/10 text-on-ink/70 group-hover:bg-white/20"
                       }`}
                     >
-                      {index + 1}
+                      {formatNumber(index + 1)}
                     </span>
                   </span>
 
-                  <span className="block max-w-26 truncate text-xs font-semibold whitespace-nowrap">
+                  <span className="block max-w-28 truncate text-xs font-semibold whitespace-nowrap">
                     {page.label}
                   </span>
                 </button>
@@ -259,7 +266,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                             title={section.label}
                             aria-current={sectionActive ? "location" : undefined}
                             onClick={() => onSelectSection?.(section.id)}
-                            className={`group/sub flex w-full cursor-pointer items-center gap-2 rounded-lg py-[0.3rem] pr-1.5 pl-[1.35rem] text-left font-ui text-[11px] font-medium transition-colors duration-150 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none ${
+                            className={`group/sub flex w-full cursor-pointer items-center gap-2 rounded-lg py-[0.3rem] ps-[1.35rem] pe-1.5 text-start font-ui text-[11px] font-medium transition-colors duration-150 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none ${
                               sectionActive ? "text-on-ink" : "text-on-ink/55"
                             }`}
                           >
@@ -271,7 +278,9 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                                   : "bg-on-ink/30 group-hover/sub:bg-on-ink/60"
                               }`}
                             />
-                            <span className="block max-w-26 truncate">{section.label}</span>
+                            <span className="block max-w-28 truncate">
+                              <bdi>{section.label}</bdi>
+                            </span>
                           </button>
                         </li>
                       );
@@ -298,7 +307,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-semibold">{previewPage.label}</span>
                 <kbd className="grid size-5 shrink-0 place-items-center rounded-md border border-ink/20 bg-ink/5 text-[10px] font-semibold text-ink/70">
-                  {previewIndex + 1}
+                  {formatNumber(previewIndex + 1)}
                 </kbd>
               </div>
               <p className="mt-1 text-[11px] leading-snug text-ink/65">{previewPage.summary}</p>
@@ -309,12 +318,14 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                       key={section.id}
                       className="max-w-full truncate rounded-full bg-ink/10 px-1.5 py-0.5 text-[10px] font-medium text-ink/60"
                     >
-                      {section.label}
+                      <bdi>{section.label}</bdi>
                     </span>
                   ))}
                 </div>
               ) : null}
-              <p className="mt-2 text-[10px] text-ink/45">Press {previewIndex + 1} to jump</p>
+              <p className="mt-2 text-[10px] text-ink/45">
+                {strings.rail.jumpHint(previewIndex + 1)}
+              </p>
             </div>
           </div>
         </div>
@@ -323,6 +334,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
       {/* Compact rail for narrow screens */}
       <div
         ref={compactRef}
+        dir={locale.dir}
         className="fixed top-1/2 left-0.5 z-20 -translate-y-1/2 max-[919px]:hidden min-[1160px]:hidden print:hidden"
       >
         <div className="relative">
@@ -331,9 +343,12 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
             type="button"
             aria-expanded={menuOpen}
             aria-controls="compact-page-list"
-            aria-label={`Pages: ${activeIndex + 1} of ${pages.length} — ${activePage.label}. ${
-              menuOpen ? "Close" : "Open"
-            } page list`}
+            aria-label={strings.rail.compactAria(
+              activeIndex + 1,
+              pages.length,
+              activePage.label,
+              menuOpen,
+            )}
             onClick={() => setMenuOpen((open) => !open)}
             className="sel-ink flex cursor-pointer flex-col items-center gap-1 rounded-full bg-ink p-1 text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[box-shadow] duration-150 hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none"
           >
@@ -346,7 +361,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                     active ? "size-5 bg-accent text-on-ink" : "size-1.5 bg-white/25"
                   }`}
                 >
-                  {active ? index + 1 : ""}
+                  {active ? formatNumber(index + 1) : ""}
                 </span>
               );
             })}
@@ -370,7 +385,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                     onSelect(page.id);
                     setMenuOpen(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-on-ink motion-reduce:transition-none ${
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-on-ink motion-reduce:transition-none ${
                     active ? "bg-white/10" : "hover:bg-white/5"
                   }`}
                 >
@@ -379,7 +394,7 @@ export function PageRail({ pages, activeId, onSelect, onSelectSection }: PageRai
                       active ? "bg-accent text-on-ink" : "bg-white/10 text-on-ink/70"
                     }`}
                   >
-                    {index + 1}
+                    {formatNumber(index + 1)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold">{page.label}</span>

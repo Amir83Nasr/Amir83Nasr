@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { profile } from "../data/resume";
 import { copyText } from "../lib/clipboard";
+import { useLanguage } from "./LanguageContext";
 import { useToast } from "./ui/ToastContext";
 
 const MAX_SHIFT_PX = 4;
 const MAX_TILT_DEG = 12;
 
 const ROW =
-  "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-on-ink no-underline transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none";
+  "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-start text-on-ink no-underline transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink motion-reduce:transition-none";
 const ROW_ICON =
   "grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 ring-1 ring-white/10";
 
 export function BrandMark() {
   const base = import.meta.env.BASE_URL;
   const { notify } = useToast();
+  const { lang, locale } = useLanguage();
+  const { formatNumber, profile, strings } = locale;
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -62,15 +64,18 @@ export function BrandMark() {
 
   const handleCopy = async (value: string, name: string) => {
     const ok = await copyText(value);
-    notify(ok ? `${name} copied` : `Couldn't copy ${name.toLowerCase()}`);
+    notify(ok ? strings.copiedToast(name) : strings.copyFailedToast(name));
   };
 
+  const displayName =
+    lang === "fa" ? profile.nameLines.join(" ") : profile.nameLines.slice().reverse().join(" ");
+
   return (
-    <div ref={rootRef} className="fixed top-4 left-4 z-20 hidden min-[920px]:block print:hidden">
+    <div ref={rootRef} className="fixed top-4 left-4 z-30 hidden min-[920px]:block print:hidden">
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Open contact details"
+        aria-label={strings.brand.openAria}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="brand-card"
@@ -99,16 +104,17 @@ export function BrandMark() {
       <div
         id="brand-card"
         role="dialog"
-        aria-label="Contact details"
-        className={`sel-ink absolute top-full left-0 mt-3 w-80 origin-top-left rounded-2xl bg-ink p-3 font-ui text-on-ink shadow-[0_18px_50px_rgb(0_0_0/0.5)] ring-1 ring-white/10 transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+        dir={locale.dir}
+        aria-label={strings.brand.dialogLabel}
+        className={`sel-ink absolute top-full left-0 mt-3 w-[21.5rem] origin-top-left rounded-2xl bg-ink p-3 font-ui text-on-ink shadow-[0_18px_50px_rgb(0_0_0/0.5)] ring-1 ring-white/10 transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0"
         }`}
       >
         <div className="px-2.5 pb-2.5">
-          <p className="font-display text-base leading-none tracking-[0.03em] uppercase">
-            {profile.nameLines.slice().reverse().join(" ")}
+          <p className="fa-heading font-display text-base leading-none tracking-[0.03em] uppercase">
+            {displayName}
           </p>
           <p className="mt-1.5 text-xs leading-none text-on-ink/60">{profile.roles[0]}</p>
         </div>
@@ -118,14 +124,16 @@ export function BrandMark() {
           <button
             type="button"
             className={ROW}
-            onClick={() => void handleCopy(profile.email, "Email")}
+            onClick={() => void handleCopy(profile.email, strings.brand.email)}
           >
             <span className={ROW_ICON}>
               <MailIcon />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] leading-none text-on-ink/55">Email</span>
-              <span className="mt-1 block truncate text-sm leading-none font-semibold">
+              <span className="block text-[11px] leading-none text-on-ink/55">
+                {strings.brand.email}
+              </span>
+              <span dir="ltr" className="mt-1 block truncate text-sm leading-none font-semibold">
                 {profile.email}
               </span>
             </span>
@@ -135,14 +143,18 @@ export function BrandMark() {
           <button
             type="button"
             className={ROW}
-            onClick={() => void handleCopy(profile.phone, "Phone number")}
+            onClick={() => void handleCopy(profile.phone, strings.brand.phone)}
           >
             <span className={ROW_ICON}>
               <PhoneIcon />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] leading-none text-on-ink/55">Phone</span>
-              <span className="mt-1 block text-sm leading-none font-semibold">{profile.phone}</span>
+              <span className="block text-[11px] leading-none text-on-ink/55">
+                {strings.brand.phone}
+              </span>
+              <span dir="ltr" className="mt-1 block text-sm leading-none font-semibold">
+                {formatNumber(profile.phone)}
+              </span>
             </span>
             <CopyIcon />
           </button>
@@ -150,16 +162,16 @@ export function BrandMark() {
           <button
             type="button"
             className={ROW}
-            onClick={() => void handleCopy(profile.handle, "Handle")}
+            onClick={() => void handleCopy(profile.handle, strings.brand.handle)}
           >
             <span className={ROW_ICON}>
               <AtIcon />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] leading-none text-on-ink/55">
-                GitHub & Telegram
+                {strings.brand.handle}
               </span>
-              <span className="mt-1 block text-sm leading-none font-semibold">
+              <span dir="ltr" className="mt-1 block text-sm leading-none font-semibold">
                 {profile.handle}
               </span>
             </span>
@@ -171,8 +183,10 @@ export function BrandMark() {
               <GitHubIcon />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] leading-none text-on-ink/55">GitHub</span>
-              <span className="mt-1 block text-sm leading-none font-semibold">
+              <span className="block text-[11px] leading-none text-on-ink/55">
+                {strings.brand.github}
+              </span>
+              <span dir="ltr" className="mt-1 block text-sm leading-none font-semibold">
                 {profile.githubUrl.replace(/^https?:\/\//, "")}
               </span>
             </span>

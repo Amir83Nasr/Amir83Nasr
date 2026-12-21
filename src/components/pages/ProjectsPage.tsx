@@ -1,4 +1,5 @@
-import { profile, projectAnchor, type ProjectPage } from "../../data/resume";
+import { projectAnchor, type ProjectPage } from "../../data/resume";
+import { useLanguage } from "../LanguageContext";
 import { OutlineCard } from "../ui/OutlineCard";
 import { Page } from "../ui/Page";
 
@@ -10,10 +11,13 @@ interface ProjectsPageProps {
 
 const PANEL = "rounded-[3.8mm] bg-ink sel-ink p-[3.5mm] text-on-ink";
 const LIST = "flex flex-col gap-[2.5mm]";
-const TITLE = "text-project-title leading-[1.05] tracking-[0.01em]";
+const TITLE = "fa-heading text-project-title leading-[1.05] tracking-[0.01em]";
 const STACK = "mt-[2.6mm] text-card-meta leading-[1.35]";
 
 export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
+  const { locale } = useLanguage();
+  const { profile, strings } = locale;
+
   return (
     <Page
       id={id}
@@ -25,7 +29,7 @@ export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
           action: {
             kind: "link",
             href: page.link?.url ?? profile.githubUrl,
-            name: "GitHub profile",
+            name: strings.projects.githubLinkName,
             external: true,
           },
         }
@@ -41,12 +45,18 @@ export function ProjectsPage({ page, id, order }: ProjectsPageProps) {
               variant="project"
               href={project.url}
             >
-              <h3 className={TITLE}>{project.name}</h3>
-              <p className="mt-[2.2mm] text-card-lead leading-tight">{project.tagline}</p>
-              <p className="mt-[2.2mm] text-card-text leading-[1.42]">{project.description}</p>
+              <h3 className={TITLE}>
+                <bdi dir="ltr">{project.name}</bdi>
+              </h3>
+              <p className="fa-label mt-[2.2mm] text-card-lead leading-tight">{project.tagline}</p>
+              <p className="fa-card-body mt-[2.2mm] text-card-text leading-[1.42]">
+                {project.description}
+              </p>
               <p className={STACK}>
-                <span className="underline underline-offset-[0.6mm]">Stack:</span>{" "}
-                {project.stack.join(" · ")}
+                <span className="fa-label underline underline-offset-[0.6mm]">
+                  {strings.projects.stackLabel}
+                </span>{" "}
+                <bdi dir="ltr">{project.stack.join(" · ")}</bdi>
               </p>
             </OutlineCard>
           ))}

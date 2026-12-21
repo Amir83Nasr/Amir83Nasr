@@ -1,5 +1,6 @@
-import { about, profile, skillGroups } from "../../data/resume";
 import { copyText } from "../../lib/clipboard";
+import { SEO_BY_LANG } from "../../data/seo";
+import { useLanguage } from "../LanguageContext";
 import { Page } from "../ui/Page";
 import { useToast } from "../ui/ToastContext";
 import { Pill } from "../ui/Pill";
@@ -13,10 +14,16 @@ interface IntroPageProps {
 export function IntroPage({ id, order }: IntroPageProps) {
   const base = import.meta.env.BASE_URL;
   const { notify } = useToast();
+  const { locale } = useLanguage();
+  const { about, profile, skillGroups, strings } = locale;
 
   const handleCopyAbout = async () => {
     const ok = await copyText(about.join("\n\n"));
-    notify(ok ? "About Me copied" : "Couldn't copy About Me");
+    notify(
+      ok
+        ? strings.copiedToast(strings.intro.aboutCopyName)
+        : strings.copyFailedToast(strings.intro.aboutCopyName),
+    );
   };
 
   return (
@@ -25,14 +32,14 @@ export function IntroPage({ id, order }: IntroPageProps) {
       order={order}
       header={{
         text: profile.email,
-        action: { kind: "copy", value: profile.email, name: "Email" },
+        action: { kind: "copy", value: profile.email, name: strings.intro.emailCopyName },
       }}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_68mm] items-start gap-x-[11mm]">
         <div>
           <h1
             data-cursor="light"
-            className="text-lift text-lift-title flex flex-col text-[20mm] leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]"
+            className="fa-hero-title text-lift text-lift-title flex flex-col text-hero leading-[0.8] tracking-tighter uppercase [font-variation-settings:'opsz'_12]"
           >
             {profile.nameLines.map((line) => (
               <span key={line}>{line}</span>
@@ -51,7 +58,7 @@ export function IntroPage({ id, order }: IntroPageProps) {
             role="button"
             tabIndex={0}
             data-cursor="copy"
-            aria-label="Copy About Me"
+            aria-label={strings.intro.aboutCopyAria}
             onClick={() => void handleCopyAbout()}
             onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
@@ -62,15 +69,15 @@ export function IntroPage({ id, order }: IntroPageProps) {
           >
             <h2
               id="about"
-              className="mb-[5mm] scroll-mt-6 text-section-title leading-none tracking-[0.02em]"
+              className="fa-heading mb-[5mm] scroll-mt-6 text-section-title leading-none tracking-[0.02em]"
             >
-              About Me
+              {strings.intro.aboutTitle}
             </h2>
             <div className="flex flex-col gap-[3.4mm]">
               {about.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="font-body text-body leading-[1.42] tracking-[0.015em]"
+                  className="fa-body font-body text-body leading-[1.42] tracking-[0.015em]"
                 >
                   {paragraph}
                 </p>
@@ -83,7 +90,7 @@ export function IntroPage({ id, order }: IntroPageProps) {
           <figure className="surface-lift h-[96mm] overflow-hidden rounded-[4mm] border-[1.8mm] border-ink bg-ink">
             <img
               src={`${base}${profile.photoWebp}`}
-              alt={profile.nameLines.join(" ")}
+              alt={SEO_BY_LANG[locale.lang].imageAlt}
               width={900}
               height={900}
               fetchPriority="high"
@@ -92,16 +99,18 @@ export function IntroPage({ id, order }: IntroPageProps) {
             />
           </figure>
 
-          <TabCard id="main-skills" title="Main Skills" className="mt-[6.5mm]">
-            <div className="flex flex-col gap-[2.6mm]">
+          <TabCard id="main-skills" title={strings.intro.skillsTitle} className="mt-[6.5mm]">
+            <div className="flex flex-col gap-[3.2mm]">
               {skillGroups.map((group) => (
                 <div key={group.label}>
-                  <h3 className="mb-[1.6mm] text-card-meta leading-none tracking-wider uppercase opacity-70">
+                  <h3 className="fa-label mb-[1.9mm] text-card-meta leading-none tracking-wider uppercase opacity-70">
                     {group.label}
                   </h3>
-                  <div className="flex flex-wrap gap-[1.9mm]">
+                  <div className="flex flex-wrap gap-[1.8mm]">
                     {group.items.map((skill) => (
-                      <Pill key={skill}>{skill}</Pill>
+                      <Pill key={skill}>
+                        <bdi dir="ltr">{skill}</bdi>
+                      </Pill>
                     ))}
                   </div>
                 </div>

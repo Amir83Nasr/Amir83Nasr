@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { profile } from "../data/resume";
+import { useLanguage } from "./LanguageContext";
 import { Tooltip } from "./ui/Tooltip";
 
 interface ToolbarProps {
@@ -16,7 +16,9 @@ const ICON = "size-[18px] shrink-0";
 const MOBILE_QUERY = "(max-width: 919px)";
 
 export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps) {
-  const viewLabel = horizontal ? "Vertical View" : "Horizontal View";
+  const { lang, locale, toggleLanguage } = useLanguage();
+  const { profile, strings } = locale;
+  const viewLabel = horizontal ? strings.toolbar.verticalView : strings.toolbar.horizontalView;
   const [hidden, setHidden] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
 
@@ -60,11 +62,43 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
 
   return (
     <nav
-      aria-label="Resume controls"
+      dir={locale.dir}
+      aria-label={strings.toolbar.navLabel}
       data-hidden={hidden || undefined}
       onFocus={() => setHidden(false)}
-      className={`sel-ink fixed bottom-4 left-1/2 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-2xl bg-ink p-1.5 text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+1.5rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none min-[920px]:top-1/2 min-[920px]:right-4 min-[920px]:bottom-auto min-[920px]:left-auto min-[920px]:translate-x-0 min-[920px]:-translate-y-1/2 min-[920px]:flex-col min-[920px]:data-[hidden]:translate-y-0 min-[920px]:data-[hidden]:scale-100 min-[920px]:data-[hidden]:opacity-100 print:hidden`}
+      className={`sel-ink fixed bottom-4 left-1/2 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-2xl bg-ink p-1.5 font-ui text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+1.5rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none min-[920px]:top-1/2 min-[920px]:right-4 min-[920px]:bottom-auto min-[920px]:left-auto min-[920px]:translate-x-0 min-[920px]:-translate-y-1/2 min-[920px]:flex-col min-[920px]:data-[hidden]:translate-y-0 min-[920px]:data-[hidden]:scale-100 min-[920px]:data-[hidden]:opacity-100 print:hidden`}
     >
+      <Tooltip label={strings.toolbar.languageLabel} side={tooltipSide}>
+        <button
+          type="button"
+          aria-pressed={lang === "fa"}
+          aria-label={strings.toolbar.languageLabel}
+          onClick={toggleLanguage}
+          className={`${BUTTON} min-h-9 min-w-10 bg-white/10 ring-1 ring-white/15 hover:bg-white/20`}
+        >
+          <span
+            dir={lang === "en" ? "rtl" : "ltr"}
+            className={
+              lang === "en"
+                ? "inline-flex translate-y-[0.135em] items-center justify-center text-[17px] leading-none font-bold"
+                : "inline-flex items-center justify-center text-[13px] leading-none font-bold"
+            }
+            style={
+              lang === "en"
+                ? { fontFamily: '"IRANYekanX", system-ui, sans-serif' }
+                : { fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif' }
+            }
+          >
+            {strings.toolbar.languageBadge}
+          </span>
+        </button>
+      </Tooltip>
+
+      <span
+        aria-hidden="true"
+        className="mx-0.5 h-5 w-px shrink-0 bg-white/12 min-[920px]:mx-0 min-[920px]:my-0.5 min-[920px]:h-px min-[920px]:w-6"
+      />
+
       {!compact && (
         <Tooltip label={viewLabel} side={tooltipSide}>
           <button
@@ -80,36 +114,41 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
         </Tooltip>
       )}
 
-      <Tooltip label="GitHub profile" side={tooltipSide}>
+      <Tooltip label={strings.toolbar.githubLabel} side={tooltipSide}>
         <a
           className={BUTTON}
           href={profile.githubUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label="GitHub profile"
+          aria-label={strings.toolbar.githubLabel}
         >
           <GitHubIcon className={ICON} />
-          <span className={LABEL}>GitHub</span>
+          <span className={LABEL}>{strings.toolbar.githubShort}</span>
         </a>
       </Tooltip>
 
-      <Tooltip label="Share this resume" side={tooltipSide}>
-        <button type="button" aria-label="Share this resume" className={BUTTON} onClick={onShare}>
+      <Tooltip label={strings.toolbar.shareLabel} side={tooltipSide}>
+        <button
+          type="button"
+          aria-label={strings.toolbar.shareLabel}
+          className={BUTTON}
+          onClick={onShare}
+        >
           <ShareIcon className={ICON} />
-          <span className={LABEL}>Share</span>
+          <span className={LABEL}>{strings.toolbar.shareShort}</span>
         </button>
       </Tooltip>
 
-      <Tooltip label="Download PDF" side={tooltipSide}>
+      <Tooltip label={strings.toolbar.downloadLabel} side={tooltipSide}>
         <a
-          href={`${import.meta.env.BASE_URL}${encodeURIComponent("Amir Hossein Nasrollahi Resume.pdf")}`}
-          download="Amir Hossein Nasrollahi Resume.pdf"
-          aria-label="Download PDF"
+          href={`${import.meta.env.BASE_URL}${encodeURIComponent(strings.toolbar.pdfFile)}`}
+          download={strings.toolbar.pdfDownloadName}
+          aria-label={strings.toolbar.downloadLabel}
           className={`${BUTTON} sel-accent bg-accent hover:bg-accent hover:brightness-[1.12]`}
         >
           <DownloadIcon className={ICON} />
-          <span className="sm:hidden">PDF</span>
-          <span className={LABEL}>Download PDF</span>
+          <span className="sm:hidden">{strings.toolbar.downloadShort}</span>
+          <span className={LABEL}>{strings.toolbar.downloadLabel}</span>
         </a>
       </Tooltip>
     </nav>

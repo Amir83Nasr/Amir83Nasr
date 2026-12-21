@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useLanguage } from "../LanguageContext";
 import { Banner, type BannerProps } from "./Banner";
 
 const MAX_TILT_DEG = 2.4;
@@ -19,6 +20,7 @@ function resolveBanner(banner: PageBanner): BannerProps {
 }
 
 export function Page({ id, header, footer, wide = false, order = 0, children }: PageProps) {
+  const { locale } = useLanguage();
   const articleRef = useRef<HTMLElement>(null);
   const frameRef = useRef(0);
   const pointRef = useRef({ x: 0, y: 0 });
@@ -76,7 +78,7 @@ export function Page({ id, header, footer, wide = false, order = 0, children }: 
   return (
     <article
       ref={articleRef}
-      dir="ltr"
+      dir={locale.dir}
       id={id}
       data-page={id}
       onPointerEnter={handlePointerEnter}

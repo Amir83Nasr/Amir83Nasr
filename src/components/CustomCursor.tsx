@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from "react";
+import { useLanguage } from "./LanguageContext";
 
 type CursorMode = "default" | "page" | "interactive" | "slider" | "copy";
 
@@ -22,6 +23,7 @@ function resolveMode(target: EventTarget | null): CursorMode {
 }
 
 export function CustomCursor() {
+  const { locale } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const gearRef = useRef<HTMLSpanElement>(null);
@@ -201,7 +203,7 @@ export function CustomCursor() {
             <rect x="9" y="9" width="11" height="11" rx="2" />
             <path d="M5 15V6a2 2 0 0 1 2-2h9" />
           </svg>
-          <span>Copy</span>
+          <span>{locale.strings.copyBadge}</span>
         </span>
       </span>
     </div>

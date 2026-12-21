@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
+  <url>
+    <loc>https://amir83nasr.ir/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://amir83nasr.ir/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://amir83nasr.ir/fa/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amir83nasr.ir/" />
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://amir83nasr.ir/fa/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://amir83nasr.ir/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://amir83nasr.ir/fa/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://amir83nasr.ir/" />
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://amir83nasr.ir/Amir%20Hossein%20Nasrollahi%20Resume%20EN.pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://amir83nasr.ir/Amir%20Hossein%20Nasrollahi%20Resume%20FA.pdf</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

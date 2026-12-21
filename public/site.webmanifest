@@ -1,0 +1,23 @@
+{
+  "name": "Amir Hossein Nasrollahi — امیرحسین نصراللهی",
+  "short_name": "Amir83Nasr",
+  "description": "Interactive bilingual resume of Amir Hossein Nasrollahi (امیرحسین نصراللهی) — Full Stack Web Developer & UI/UX, Graphic Designer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1b1b21",
+  "theme_color": "#1b1b21",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

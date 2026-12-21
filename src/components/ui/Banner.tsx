@@ -1,4 +1,5 @@
 import { copyText } from "../../lib/clipboard";
+import { useLanguage } from "../LanguageContext";
 import { useToast } from "./ToastContext";
 
 export type BannerAction =
@@ -13,20 +14,22 @@ export interface BannerProps {
 
 const GEAR_CLASS = "pointer-events-none absolute size-[14mm]";
 const TEXT_CLASS =
-  "relative flex items-center justify-center text-banner tracking-[0.05em] whitespace-nowrap text-on-ink uppercase sel-ink";
+  "fa-label relative flex items-center justify-center text-banner tracking-[0.05em] whitespace-nowrap text-on-ink uppercase sel-ink";
 const ICON_CLASS =
-  "banner-icon absolute left-full top-1/2 ml-[2.2mm] size-[4.2mm] -translate-y-1/2 opacity-55 transition-opacity duration-200 group-hover/text:opacity-100 motion-reduce:transition-none print:hidden";
+  "banner-icon absolute start-full top-1/2 ms-[2.2mm] size-[4.2mm] -translate-y-1/2 opacity-55 transition-opacity duration-200 group-hover/text:opacity-100 motion-reduce:transition-none print:hidden";
 const INTERACTIVE_CLASS =
   "text-lift text-lift-banner group/text cursor-pointer rounded-[2mm] px-[2mm] focus-visible:outline-2 focus-visible:outline-offset-[1.5mm] focus-visible:outline-on-ink";
 
 export function Banner({ text, flipped = false, action }: BannerProps) {
   const vertical = flipped ? "bottom-[5.5mm]" : "top-[5.5mm]";
   const { notify } = useToast();
+  const { locale } = useLanguage();
+  const { strings } = locale;
 
   const handleCopy = async () => {
     if (action?.kind !== "copy") return;
     const ok = await copyText(action.value);
-    notify(ok ? `${action.name} copied` : `Couldn't copy ${action.name.toLowerCase()}`);
+    notify(ok ? strings.copiedToast(action.name) : strings.copyFailedToast(action.name));
   };
 
   return (
@@ -48,12 +51,12 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
           <button
             type="button"
             className={`${TEXT_CLASS} ${INTERACTIVE_CLASS}`}
-            title={`Copy ${action.name.toLowerCase()}`}
-            aria-label={`Copy ${action.name.toLowerCase()}: ${action.value}`}
+            title={strings.copyActionTitle(action.name)}
+            aria-label={strings.copyActionAria(action.name, action.value)}
             onClick={() => void handleCopy()}
           >
             <span className={TEXT_CLASS}>
-              {text}
+              <span>{text}</span>
               <CopyIcon />
             </span>
           </button>
@@ -62,12 +65,12 @@ export function Banner({ text, flipped = false, action }: BannerProps) {
           <a
             className={`${TEXT_CLASS} ${INTERACTIVE_CLASS} no-underline`}
             href={action.href}
-            title={`Open ${action.name}`}
-            aria-label={`Open ${action.name}`}
+            title={strings.openActionTitle(action.name)}
+            aria-label={strings.openActionAria(action.name)}
             {...(action.external ? { target: "_blank", rel: "noreferrer" } : {})}
           >
             <span className={TEXT_CLASS}>
-              {text}
+              <span>{text}</span>
               <LinkIcon />
             </span>
           </a>

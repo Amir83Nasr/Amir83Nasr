@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+/* ─── LOCAL FONTS ───────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-DemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("../assets/fonts/IRANYekanX-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ─── DESIGN TOKENS ─────────────────────────────────────────────── */
 
 @theme {
@@ -24,6 +74,7 @@
   --spacing-tab: 10.5mm;
 
   /* Typography scale (mm-based for the fixed A4 layout) */
+  --text-hero: 20mm;
   --text-banner: 6.4mm;
   --text-section-title: 10mm;
   --text-tab-title: 6.1mm;
@@ -34,12 +85,121 @@
   --text-body: 4.9mm;
   --text-card-text: 4.5mm;
   --text-card-meta: 4.1mm;
+  --text-pill: 4.55mm;
+  --text-pill-role: 6.3mm;
 }
 
 :root {
   color-scheme: dark;
   --color-background: oklch(0.225 0.012 285);
   --color-grid-line: rgb(255 255 255 / 0.06);
+}
+
+/* ─── PERSIAN (RTL) THEME OVERRIDES ─────────────────────────────── */
+
+html[data-lang="fa"] {
+  --font-display: "IRANYekanX", system-ui, -apple-system, sans-serif;
+  --font-body: "IRANYekanX", system-ui, -apple-system, sans-serif;
+  --font-ui: "IRANYekanX", system-ui, -apple-system, sans-serif;
+
+  /* Tuned mm scale so IRANYekanX matches the visual presence and density of Jaro inside fixed A4 sheets */
+  --text-hero: 17.5mm;
+  --text-banner: 6mm;
+  --text-section-title: 9mm;
+  --text-tab-title: 5.3mm;
+  --text-card-title: 5.1mm;
+  --text-project-title: 7.6mm;
+  --text-card-lead: 4.8mm;
+  --text-card-subtitle: 4.25mm;
+  --text-body: 4.45mm;
+  --text-card-text: 3.95mm;
+  --text-card-meta: 3.5mm;
+  --text-pill: 3.9mm;
+  --text-pill-role: 5.6mm;
+}
+
+/* Prevent letter-spacing and uppercase transforms from breaking connected Persian glyphs. */
+html[data-lang="fa"] * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+html[data-lang="fa"] article[data-page] {
+  line-height: 1.42;
+}
+
+html[data-lang="fa"] .fa-hero-title {
+  font-weight: 900;
+  line-height: 1.16;
+  font-variation-settings: normal;
+}
+
+html[data-lang="fa"] .fa-heading {
+  font-weight: 900;
+}
+
+html[data-lang="fa"] .fa-label {
+  font-weight: 800;
+}
+
+html[data-lang="fa"] article[data-page] .text-banner {
+  font-weight: 800;
+}
+
+html[data-lang="fa"] article[data-page] .text-pill-role {
+  font-weight: 800;
+}
+
+html[data-lang="fa"] article[data-page] .text-pill {
+  font-weight: 700;
+}
+
+html[data-lang="fa"] article[data-page] .text-tab-title {
+  font-weight: 800;
+}
+
+html[data-lang="fa"] article[data-page] .text-card-title {
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+html[data-lang="fa"] article[data-page] .text-card-lead {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html[data-lang="fa"] article[data-page] .text-card-subtitle {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html[data-lang="fa"] article[data-page] .text-card-meta {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html[data-lang="fa"] article[data-page] h3.text-card-meta {
+  font-weight: 700;
+}
+
+html[data-lang="fa"] .fa-body {
+  font-weight: 500;
+  line-height: 1.58;
+}
+
+html[data-lang="fa"] .fa-card-body {
+  font-weight: 500;
+  line-height: 1.56;
+}
+
+html[data-lang="fa"] .tooltip-bubble {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+html[data-lang="fa"] .custom-cursor__copy {
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 /*

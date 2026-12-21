@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLanguage } from "../LanguageContext";
 import { ToastContext } from "./ToastContext";
 
 interface ToastState {
@@ -7,6 +8,7 @@ interface ToastState {
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { locale } = useLanguage();
   const [toast, setToast] = useState<ToastState | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const idRef = useRef(0);
@@ -26,13 +28,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={api}>
       {children}
       <div
-        className="pointer-events-none fixed bottom-20 left-4 z-30 flex max-w-[calc(100vw-2rem)] justify-start min-[920px]:bottom-4 print:hidden"
+        dir="ltr"
+        className="pointer-events-none fixed inset-x-4 bottom-20 z-30 flex justify-center font-ui min-[920px]:bottom-4 min-[920px]:justify-start print:hidden"
         aria-live="polite"
         aria-atomic="true"
       >
         {toast && (
           <div
             key={toast.id}
+            dir={locale.dir}
             className="toast-enter sel-paper flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_8px_24px_rgb(0_0_0/0.3)]"
           >
             <svg

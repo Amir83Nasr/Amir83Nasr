@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  certifications,
-  experiences,
-  mainSkills,
-  projectAnchor,
-  projectPages,
-} from "./data/resume";
+import { projectAnchor } from "./data/resume";
+import { SEO_BY_LANG } from "./data/seo";
+import type { LocaleContent } from "./data/locales";
 import { copyText } from "./lib/clipboard";
 import { CardScaleSlider } from "./components/CardScaleSlider";
 import { PAGE_SCALE_STORAGE_KEY, clampPageScale, getInitialPageScale } from "./lib/pageScale";
 import { CustomCursor } from "./components/CustomCursor";
 import { BrandMark } from "./components/BrandMark";
+import { useLanguage } from "./components/LanguageContext";
 import { PageRail, type RailPage } from "./components/PageRail";
 import { Toolbar } from "./components/Toolbar";
 import { useToast } from "./components/ui/ToastContext";
@@ -21,35 +18,38 @@ import { ProjectsPage } from "./components/pages/ProjectsPage";
 const PAGE_WIDTH_PX = (210 * 96) / 25.4;
 const PAGE_HEIGHT_PX = (297 * 96) / 25.4;
 
-const PAGE_ENTRIES: RailPage[] = [
-  {
-    id: "intro",
-    label: "Intro",
-    summary: `About · ${mainSkills.length} skills`,
-    sections: [
-      { id: "about", label: "About Me" },
-      { id: "main-skills", label: "Main Skills" },
-    ],
-  },
-  {
-    id: "experience",
-    label: "Experience",
-    summary: `${experiences.length} roles · ${certifications.length} certifications`,
-    sections: [
-      { id: "experiences", label: "Experiences" },
-      { id: "certifications", label: "Certifications" },
-    ],
-  },
-  ...projectPages.map((page, index) => ({
-    id: `projects-${index + 1}`,
-    label: index === 0 ? "Projects" : "More Projects",
-    summary: `${page.projects.length} projects`,
-    sections: page.projects.map((project) => ({
-      id: projectAnchor(project.name),
-      label: project.name,
+function buildPageEntries(locale: LocaleContent): RailPage[] {
+  const { certifications, experiences, mainSkills, projectPages, strings } = locale;
+  return [
+    {
+      id: "intro",
+      label: strings.rail.introLabel,
+      summary: strings.rail.introSummary(mainSkills.length),
+      sections: [
+        { id: "about", label: strings.rail.aboutSection },
+        { id: "main-skills", label: strings.rail.skillsSection },
+      ],
+    },
+    {
+      id: "experience",
+      label: strings.rail.experienceLabel,
+      summary: strings.rail.experienceSummary(experiences.length, certifications.length),
+      sections: [
+        { id: "experiences", label: strings.rail.experiencesSection },
+        { id: "certifications", label: strings.rail.certificationsSection },
+      ],
+    },
+    ...projectPages.map((page, index) => ({
+      id: `projects-${index + 1}`,
+      label: index === 0 ? strings.rail.projectsLabel : strings.rail.moreProjectsLabel,
+      summary: strings.rail.projectsSummary(page.projects.length),
+      sections: page.projects.map((project) => ({
+        id: projectAnchor(project.name),
+        label: project.name,
+      })),
     })),
-  })),
-];
+  ];
+}
 
 type ViewMode = "vertical" | "horizontal";
 const VIEW_MODE_STORAGE_KEY = "resume-view-mode";
@@ -97,13 +97,16 @@ function useFitToViewport(horizontal: boolean, pageScale: number) {
 
 export default function App() {
   const { notify } = useToast();
+  const { locale } = useLanguage();
+  const { projectPages, strings } = locale;
+  const pageEntries = useMemo(() => buildPageEntries(locale), [locale]);
   const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
-  const [activePage, setActivePage] = useState(PAGE_ENTRIES[0].id);
+  const [activePage, setActivePage] = useState(pageEntries[0].id);
   const [pageScale, setPageScale] = useState(getInitialPageScale);
   const horizontal = viewMode === "horizontal";
   const mainRef = useFitToViewport(horizontal, pageScale);
-  // Static page tree: keeping element identity stable lets React bail out of
-  // re-rendering every A4 page each time the active page switches mid-scroll.
+  // Keep element identity stable while scrolling so active-page updates don't
+  // re-render every A4 sheet mid-scroll.
   const pageElements = useMemo(
     () => (
       <>
@@ -111,7 +114,7 @@ export default function App() {
         <ExperiencePage id="experience" order={1} />
         {projectPages.map((page, index) => (
           <ProjectsPage
-            key={`${page.header}-${page.projects[0].name}`}
+            key={`projects-${index + 1}`}
             page={page}
             id={`projects-${index + 1}`}
             order={index + 2}
@@ -119,7 +122,7 @@ export default function App() {
         ))}
       </>
     ),
-    [],
+    [projectPages],
   );
   const activePageRef = useRef(activePage);
   const centerOnSwitchRef = useRef(false);
@@ -223,7 +226,7 @@ export default function App() {
       try {
         await navigator.share({
           title: document.title,
-          text: "Resume of Amir Hossein Nasrollahi",
+          text: strings.shareText,
           url,
         });
         return;
@@ -232,8 +235,8 @@ export default function App() {
       }
     }
     const ok = await copyText(url);
-    notify(ok ? "Link copied to clipboard" : "Couldn't copy the link");
-  }, [notify]);
+    notify(ok ? strings.shareCopied : strings.shareFailed);
+  }, [notify, strings.shareCopied, strings.shareFailed, strings.shareText]);
 
   // Track the active page, scroll distance and each page's depth offset.
   useEffect(() => {
@@ -254,7 +257,7 @@ export default function App() {
       const viewCenter = horizontal ? centerX : centerY;
 
       const pages: { id: string; el: HTMLElement; center: number }[] = [];
-      for (const entry of PAGE_ENTRIES) {
+      for (const entry of pageEntries) {
         const el = document.getElementById(entry.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -271,7 +274,7 @@ export default function App() {
         1,
       );
 
-      let bestId = pages[0]?.id ?? PAGE_ENTRIES[0].id;
+      let bestId = pages[0]?.id ?? pageEntries[0].id;
       let bestDistance = Number.POSITIVE_INFINITY;
 
       for (const { id, el, center } of pages) {
@@ -335,7 +338,7 @@ export default function App() {
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [horizontal, mainRef, pageScale]);
+  }, [horizontal, mainRef, pageEntries, pageScale]);
 
   // Horizontal view: free-scrolls like the vertical stack (no page snapping), and
   // the canvas can be dragged like a deck.
@@ -439,16 +442,16 @@ export default function App() {
 
   // A small nod to anyone who tabs away: nudge them back with a friendlier tab title.
   useEffect(() => {
-    const baseTitle = document.title;
+    const baseTitle = SEO_BY_LANG[locale.lang].title;
     const onVisibilityChange = () => {
-      document.title = document.hidden ? "Hey, come back — Amir Hossein Nasrollahi" : baseTitle;
+      document.title = document.hidden ? strings.awayTitle : baseTitle;
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.title = baseTitle;
     };
-  }, []);
+  }, [locale.lang, strings.awayTitle]);
 
   return (
     <>
@@ -459,7 +462,7 @@ export default function App() {
       <BrandMark />
       {!horizontal && (
         <PageRail
-          pages={PAGE_ENTRIES}
+          pages={pageEntries}
           activeId={activePage}
           onSelect={navigateTo}
           onSelectSection={navigateToSection}
@@ -479,6 +482,7 @@ export default function App() {
       )}
       <button
         type="button"
+        dir={locale.dir}
         onClick={() => setHintVisible(false)}
         data-hidden={!hintVisible || undefined}
         aria-hidden={!hintVisible || undefined}
@@ -486,7 +490,7 @@ export default function App() {
         className="sel-ink fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-ink px-3.5 py-2 font-ui text-xs font-semibold whitespace-nowrap text-on-ink shadow-[0_8px_30px_rgb(0_0_0/0.35)] ring-1 ring-white/10 transition-[translate,scale,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink data-[hidden]:pointer-events-none data-[hidden]:translate-y-[calc(100%+2rem)] data-[hidden]:scale-90 data-[hidden]:opacity-0 motion-reduce:transition-none min-[920px]:flex print:hidden"
       >
         {horizontal ? <SwipeIcon /> : <ScrollIcon />}
-        <span>{horizontal ? "Drag, swipe or scroll" : "Scroll to explore"}</span>
+        <span>{horizontal ? strings.scrollHintHorizontal : strings.scrollHintVertical}</span>
       </button>
       <CardScaleSlider scale={pageScale} onChange={changePageScale} />
       <Toolbar

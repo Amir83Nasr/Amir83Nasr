@@ -31,24 +31,24 @@ jobs:
 
       - run: pnpm build
 
-      # Keep the downloadable resume PDF in sync with the site on every push to
+      # Keep the downloadable resume PDFs in sync with the site on every push to
       # main. PRs only run the checks above.
-      - name: Regenerate resume PDF
+      - name: Regenerate resume PDFs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
         run: |
           pnpm exec playwright install --with-deps chromium
           node scripts/generate-pdf.mjs
 
-      - name: Commit updated resume PDF
+      - name: Commit updated resume PDFs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- "public/Amir Hossein Nasrollahi Resume.pdf"; then
-            echo "Resume PDF is already up to date."
+          if git diff --quiet -- "public/Amir Hossein Nasrollahi Resume EN.pdf" "public/Amir Hossein Nasrollahi Resume FA.pdf"; then
+            echo "Resume PDFs are already up to date."
             exit 0
           fi
-          git add -- "public/Amir Hossein Nasrollahi Resume.pdf"
-          git commit -m "chore: update resume PDF"
+          git add -- "public/Amir Hossein Nasrollahi Resume EN.pdf" "public/Amir Hossein Nasrollahi Resume FA.pdf"
+          git commit -m "chore: update resume PDFs"
           git pull --rebase origin main
           git push origin HEAD:main

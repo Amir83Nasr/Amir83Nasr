@@ -1,3 +1,5 @@
+import { toEnglishDigits } from "../lib/i18n";
+
 export interface Profile {
   nameLines: string[];
   roles: string[];
@@ -12,7 +14,7 @@ export interface Profile {
 export interface Experience {
   title: string;
   subtitle: string;
-  period: string;
+  period?: string;
   note?: string;
 }
 
@@ -57,6 +59,20 @@ export const projectAnchor = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")}`;
 
+const ONGOING_PERIOD_RE = /\b(present|current|now)\b|اکنون|تاکنون|حال حاضر/i;
+
+function getLatestPeriodYear(period?: string): number {
+  if (!period) return Number.NEGATIVE_INFINITY;
+  if (ONGOING_PERIOD_RE.test(period)) return Number.POSITIVE_INFINITY;
+  const matches = toEnglishDigits(period).match(/\d{4}/g);
+  if (!matches) return Number.NEGATIVE_INFINITY;
+  return Math.max(...matches.map(Number));
+}
+
+export function sortByPeriodDesc<T extends { period?: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => getLatestPeriodYear(b.period) - getLatestPeriodYear(a.period));
+}
+
 export const profile: Profile = {
   nameLines: ["Nasrollahi", "Amir Hossein"],
   roles: ["Full stack Web Developer", "UI/UX and Graphic Designer"],
@@ -69,27 +85,32 @@ export const profile: Profile = {
 };
 
 export const about: string[] = [
-  "I am a full-stack web developer and UI/UX designer passionate about computers and building reliable products.",
-  "Since childhood, art and design have inspired me, leading me to blend creativity with software engineering.",
-  "Alongside my Computer Engineering studies at the University of Tehran, I build Persian-first web platforms.",
-  "I refine every project until it meets the quality standard I have in mind.",
-  "I believe in building things properly rather than taking shortcuts.",
-  "I value clean architecture, readable code, and thoughtful interfaces, and I deliver work with precision.",
-  "Organization and attention to detail, in both my work and daily life, are principles I never compromise on.",
+  "I am an energetic, curious person who loves computers, good design, and building things that genuinely work well.",
+  "Since childhood, art and design have inspired me to blend creativity with engineering.",
+  "Alongside my studies at the University of Tehran, I put that energy into turning ideas into clean, thoughtful products.",
+  "When I care about something, I stay committed all the way to the end and keep refining until it reaches my standard.",
+  "I believe in doing things the proper and cleanest way, not taking shortcuts just to finish faster.",
+  "Organization and attention to detail, in both my work and everyday life, are principles I never compromise on.",
+  "I thrive in positive, upbeat environments where people enjoy what they do and take pride in building something great together.",
+  "For me, great work feels just as good to create as it does to use.",
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
     label: "Design",
-    items: ["Photoshop", "Illustrator", "Figma"],
+    items: ["Photoshop", "Illustrator", "InDesign", "Figma"],
   },
   {
     label: "Frontend",
-    items: ["TypeScript", "React", "Next.js"],
+    items: ["Next.js", "Tailwind CSS", "TypeScript", "React"],
   },
   {
-    label: "Backend & Tools",
-    items: ["FastAPI", "PostgreSQL", "MongoDB", "Redis", "Docker", "Git", "Network+"],
+    label: "Backend",
+    items: ["FastAPI", "NestJS", "Redis", "PostgreSQL", "MongoDB"],
+  },
+  {
+    label: "DevOps & Infra",
+    items: ["Docker", "Linux", "CI/CD", "GitHub Actions", "Git", "Network+", "PaaS", "IaaS"],
   },
 ];
 
@@ -97,17 +118,13 @@ export const mainSkills: string[] = skillGroups.flatMap((group) => group.items);
 
 export const experiences: Experience[] = [
   {
+    title: "Admin Panel Developer",
+    subtitle: "ChaharSooq Group",
+    period: "2026 (1405)",
+    note: "Accounting Team",
+  },
+  {
     title: "Graphic Team Lead",
-    subtitle: "CARO Company",
-    period: "2023 (1402)",
-  },
-  {
-    title: "UI/UX Designer",
-    subtitle: "Codinto",
-    period: "2024 (1403)",
-  },
-  {
-    title: "Head of Graphic Design",
     subtitle: "CYSP Conferences",
     period: "2023, 2024, 2025",
   },
@@ -118,15 +135,35 @@ export const experiences: Experience[] = [
     note: "Under supervision of Dr. Razieh Gheyasi",
   },
   {
+    title: "Media Team Lead",
+    subtitle: "Scientific Association, University of Tehran",
+    period: "2024 (1403)",
+  },
+  {
     title: "Teaching Assistant",
     subtitle: "Advanced Programming (OOP)",
     period: "2023 (1402)",
     note: "Under supervision of Dr. Razieh Gheyasi",
   },
   {
-    title: "Media Manager",
-    subtitle: "Scientific Association, University of Tehran",
-    period: "2024 (1403)",
+    title: "Accountant",
+    subtitle: "Mahdis Group",
+    period: "2025 (1404)",
+  },
+  {
+    title: "Typist",
+    subtitle: "Chakavak Group",
+    period: "2025 (1404)",
+  },
+  {
+    title: "Active Member, Cyberspace Lab",
+    subtitle: "University of Tehran",
+    period: "2022 - 2025",
+  },
+  {
+    title: "Graphic Designer & Editor",
+    subtitle: "University of Tehran Publication",
+    period: "2026 (1405)",
   },
 ];
 
@@ -174,7 +211,7 @@ export const projectPages: ProjectPage[] = [
           "Redis",
           "Docker",
         ],
-        url: "https://github.com/Amir83Nasr/ToopSet",
+        url: "https://toopset.ir",
       },
       {
         name: "Mahdis",
