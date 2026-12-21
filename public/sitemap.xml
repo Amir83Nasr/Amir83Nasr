@@ -8,6 +8,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://amir83nasr.ir/" />
     <xhtml:link rel="alternate" hreflang="fa" href="https://amir83nasr.ir/fa/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://amir83nasr.ir/" />
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -16,16 +17,19 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://amir83nasr.ir/" />
     <xhtml:link rel="alternate" hreflang="fa" href="https://amir83nasr.ir/fa/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://amir83nasr.ir/" />
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://amir83nasr.ir/Amir%20Hossein%20Nasrollahi%20Resume%20EN.pdf</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://amir83nasr.ir/Amir%20Hossein%20Nasrollahi%20Resume%20FA.pdf</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
