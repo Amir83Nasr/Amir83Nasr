@@ -99,7 +99,7 @@ export function Toolbar({ horizontal, onToggleViewMode, onShare }: ToolbarProps)
             dir={lang === "en" ? "rtl" : "ltr"}
             className={
               lang === "en"
-                ? "inline-flex translate-y-[0.135em] items-center justify-center text-[17px] leading-none font-bold"
+                ? "inline-flex translate-y-[0.135em] items-center justify-center text-[17px] leading-none font-semibold"
                 : "inline-flex items-center justify-center text-[16px] leading-none font-bold"
             }
             style={

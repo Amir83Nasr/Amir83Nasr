@@ -121,7 +121,11 @@ export const experiences: Experience[] = [
     title: "Admin Panel Developer",
     subtitle: "ChaharSooq Group",
     period: "2026 (1405)",
-    note: "Accounting Team",
+  },
+  {
+    title: "CEO & Founder",
+    subtitle: "ToopSet",
+    period: "2026 (1405)",
   },
   {
     title: "Graphic Team Lead",
@@ -156,7 +160,7 @@ export const experiences: Experience[] = [
     period: "2025 (1404)",
   },
   {
-    title: "Active Member, Cyberspace Lab",
+    title: "Cyberspace Lab Member",
     subtitle: "University of Tehran",
     period: "2022 - 2025",
   },

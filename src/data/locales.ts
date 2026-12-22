@@ -258,7 +258,11 @@ const faExperiences: Experience[] = [
     title: "توسعه‌دهنده پنل ادمین",
     subtitle: "مجموعه چهارسوق",
     period: "۱۴۰۵",
-    note: "گروه حسابداری",
+  },
+  {
+    title: "مدیرعامل و بنیان‌گذار",
+    subtitle: "توپ‌سِت",
+    period: "۱۴۰۵",
   },
   {
     title: "سرتیم گرافیک",

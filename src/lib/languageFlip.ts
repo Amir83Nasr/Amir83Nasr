@@ -3,7 +3,7 @@ import type { Language } from "./i18n";
 const FLIP_OUT_FALLBACK_MS = 480;
 const FLIP_IN_FALLBACK_MS = 820;
 const FONT_WAIT_MS = 2500;
-const FA_WEIGHTS = [500, 600, 700, 800, 900] as const;
+const FA_WEIGHTS = [500, 600, 800] as const;
 
 let flipping = false;
 const localeFontPromises = new Map<Language, Promise<void>>();

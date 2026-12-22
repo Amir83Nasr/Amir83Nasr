@@ -69,7 +69,7 @@ function renderHeadTags(meta, locale) {
 // Font files are emitted by Vite with content hashes; preload only the fonts the
 // active locale actually renders with so text paints in its final typeface on the
 // first frame while keeping HTML small and letting the CDN cache fonts immutably.
-const FA_PRELOAD_WEIGHTS = ["Medium", "DemiBold", "Bold", "ExtraBold", "Black"];
+const FA_PRELOAD_WEIGHTS = ["Medium", "DemiBold", "ExtraBold"];
 
 function renderFontPreloads(lang, assetNames) {
   const fonts =
