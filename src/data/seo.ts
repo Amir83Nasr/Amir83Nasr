@@ -119,7 +119,7 @@ export function buildJsonLd(lang: Language, locale: LocaleContent) {
         "@id": websiteId,
         url: `${SITE_URL}/`,
         name: SITE_NAME,
-        alternateName: ["Amir Hossein Nasrollahi", "امیرحسین نصراللهی", "amir83nasr.ir"],
+        alternateName: ["Amir Hossein Nasrollahi", "امیرحسین نصراللهی"],
         inLanguage: ["en", "fa"],
         publisher: { "@id": personId },
       },
